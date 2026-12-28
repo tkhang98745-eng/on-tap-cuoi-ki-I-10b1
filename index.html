@@ -9,7 +9,7 @@ body{margin:0 auto;max-width:760px;padding:12px;background:#0f172a;color:#f1f5f9
 button,input{font:inherit;color:inherit;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:9px 13px;margin:3px}
 .on{background:#38bdf8;color:#061324}.ok{background:#14532d;border-color:#22c55e}.bad{background:#5f1d1d;border-color:#ef4444}
 .opt{display:block;width:100%;text-align:left;box-sizing:border-box;margin:7px 0}
-.box{border:1px solid #334155;border-radius:12px;padding:10px 12px;margin:10px 0}.katex{font-size:1.05em}button:disabled:not(.ok):not(.bad):not(.on){opacity:.55}
+.box{border:1px solid #334155;border-radius:12px;padding:10px 12px;margin:10px 0}.explain{border:1px solid #38bdf8;background:#10243b;border-radius:12px;padding:13px;margin:14px 0;line-height:1.7}.explain h4{margin:0 0 10px;color:#7dd3fc;font-size:1.05rem}.explain p{margin:8px 0}.explain .answer{padding:9px 10px;background:#123b32;border:1px solid #22c55e;border-radius:9px}.explain .reason{padding:9px 10px;background:#172f4b;border-radius:9px}.explain .step{padding:8px 10px;margin:8px 0;background:#172f4b;border-left:3px solid #38bdf8;border-radius:7px}.explain .muted{color:#cbd5e1;font-size:.92em}.katex{font-size:1.05em}button:disabled:not(.ok):not(.bad):not(.on){opacity:.55}
 </style></head><body><h2>Ôn tập cuối kì I - 10B1</h2><main id="app"></main>
 <script>
 const QUESTIONS_DB={math:{name:"Toán 10",parts:{}},physics:{name:"Vật lí 10",parts:{}},chemistry:{name:"Hóa học 10",parts:{}}};
@@ -372,10 +372,23 @@ function render() {
     if (S.p !== "IV") h += `<div>Đúng ${dung}/${list.length} câu</div>`;
     h += `<p><b>${q.q}</b></p>`;
     if (S.p === "I") h += q.options.map((o, i) => btn("pick:" + i, o, "opt " + (done && i === q.answer ? "ok" : done && i === r.v ? "bad" : ""), done)).join("");
-    if (S.p === "II") h += q.items.map((it, i) => `<div class="box">${it.text}<br>` + btn(`tf:${i}:1`, "Đúng", r.v?.[i] === true ? "on" : "", done) + btn(`tf:${i}:0`, "Sai", r.v?.[i] === false ? "on" : "", done) + (done ? `<div class="${r.v?.[i] === it.answer ? "ok" : "bad"} box">Đáp án: ${it.answer ? "Đúng" : "Sai"}</div>` : "") + `</div>`).join("") + btn("check", "Kiểm tra", "", done);
+    if (S.p === "II") h += q.items.map((it, i) => `<div class="box">${it.text}<br>` + btn(`tf:${i}:1`, "Đúng", r.v?.[i] === true ? "on" : "", done) + btn(`tf:${i}:0`, "Sai", r.v?.[i] === false ? "on" : "", done) + `</div>`).join("") + btn("check", "Kiểm tra", "", done);
     if (S.p === "III") h += `<input id="short" inputmode="decimal" placeholder="Nhập đáp án" ${done ? "disabled" : ""}>` + btn("check", "Kiểm tra", "", done);
-    if (S.p === "IV") h += `<ol>${q.steps.slice(0, r.n || 0).map(s => `<li>${s}</li>`).join("")}</ol>` + btn("step", "Xem bước giải", "", (r.n || 0) >= q.steps.length);
-    if (done) h += `<div class="box ${r.ok ? "ok" : "bad"}"><b>${r.ok ? "Chính xác!" : "Chưa đúng"}</b>${S.p === "III" ? `<div>Đáp án: ${q.answer}</div>` : ""}<div>${q.guide.join("<br>")}</div></div>`;
+    if (S.p === "IV") {
+      const n = r.n || 0;
+      h += `<div class="explain"><h4>Lời giải từng bước</h4><p class="muted">Nhấn “Xem bước giải” để lần lượt xem cách làm.</p>` + q.steps.slice(0, n).map((step, i) => `<div class="step"><b>Bước ${i + 1}:</b><br>${step}</div>`).join("") + `</div>` + btn("step", n >= q.steps.length ? "Đã xem hết lời giải" : "Xem bước giải tiếp theo", "", n >= q.steps.length);
+    }
+    if (done && S.p === "I") {
+      const correct = q.options[q.answer] || "Chưa có đáp án được thiết lập";
+      const chosen = q.options[r.v] || "Không xác định";
+      h += `<section class="explain"><h4>Giải thích câu hỏi</h4><p class="answer"><b>Đáp án đúng:</b> ${correct}</p>` + (r.ok ? `<p class="muted">Bạn đã chọn đúng đáp án.</p>` : `<p><b>Bạn đã chọn:</b> ${chosen}</p>`) + `<div class="reason"><b>Vì sao đáp án này đúng?</b><br>${(q.guide || []).join("<br>") || "Chưa có phần giải thích cho câu này."}</div></section>`;
+    }
+    if (done && S.p === "II") {
+      h += `<section class="explain"><h4>Đáp án và giải thích từng ý</h4>` + q.items.map((it, i) => `<div class="step"><b>${it.text.slice(0,2)} Đáp án: ${it.answer ? "Đúng" : "Sai"}.</b> <span class="muted">${r.v?.[i] === it.answer ? "Bạn làm đúng ý này." : "Bạn chọn chưa đúng ý này."}</span></div>`).join("") + `<div class="reason"><b>Giải thích:</b><br>${(q.guide || []).join("<br>") || "Đối chiếu từng nhận định với kiến thức của bài học."}</div></section>`;
+    }
+    if (done && S.p === "III") {
+      h += `<section class="explain"><h4>Đáp án và cách làm</h4><p class="answer"><b>Đáp án chuẩn:</b> ${q.answer}</p>` + (r.ok ? `<p class="muted">Bạn đã nhập đúng kết quả.</p>` : `<p><b>Bạn đã nhập:</b> ${r.v}</p>`) + `<div class="reason"><b>Giải thích từng bước:</b><br>${(q.guide || []).join("<br>") || "Chưa có phần giải thích cho câu này."}</div></section>`;
+    }
     h += `<div>` + btn("go:" + (S.i - 1), "← Trước", "", S.i === 0) + btn("go:" + (S.i + 1), "Sau →", "", S.i === list.length - 1) + (done || r.n ? btn("redo", "Làm lại") : "") + `</div>`;
     app.innerHTML = h;
     if (S.p === "III" && done) document.getElementById("short").value = r.v;
