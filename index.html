@@ -358,6 +358,43 @@ let S = { mon: null, p: "I", i: 0, a: {} };
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY))); } catch {}
 const app = document.getElementById("app");
 const btn = (act, text, cls = "", off = false) => `<button data-act="${act}" class="${cls}" ${off ? "disabled" : ""}>${text}</button>`;
+function detailedGuide(q) {
+  const raw = (q.guide || []).filter(Boolean);
+  const all = q.q || "";
+  // Fully worked solutions for common projectile-motion questions in the supplied Physics set.
+  if (all.includes("Ném ngang") && all.includes("v₀ = 2 m/s, h = 5 m")) return [
+    "Dữ kiện: vận tốc ban đầu theo phương ngang v₀ = 2 m/s; độ cao h = 5 m; gia tốc rơi tự do g = 10 m/s². Cần tìm tầm xa L.",
+    "Bước 1 – Tìm thời gian rơi: theo phương thẳng đứng, vận tốc đầu bằng 0 nên h = ½gt². Thay số: 5 = ½·10·t² = 5t², suy ra t² = 1 và t = 1 s (lấy nghiệm dương vì thời gian không âm).",
+    "Bước 2 – Tìm tầm xa: theo phương ngang không có gia tốc nên vật chuyển động thẳng đều. Do đó L = v₀t = 2·1 = 2 m.",
+    "Kết luận: chọn D. 2 m. Không lấy 1,41 m vì đó không phải kết quả của công thức tầm xa với dữ kiện đề bài."
+  ];
+  if (all.includes("Ném ngang") && all.includes("v₀ = 30 m/s, h = 80 m")) return [
+    "Dữ kiện: v₀ = 30 m/s, h = 80 m, g = 10 m/s². Chuyển động được tách thành hai phương độc lập: ngang và thẳng đứng.",
+    "Bước 1 – Thời gian rơi: h = ½gt² ⇒ 80 = 5t² ⇒ t² = 16 ⇒ t = 4 s.",
+    "Bước 2 – Tầm xa: phương ngang chuyển động đều nên L = v₀t = 30·4 = 120 m.",
+    "Bước 3 – Vận tốc khi chạm đất: thành phần ngang không đổi vₓ = 30 m/s; thành phần đứng vᵧ = gt = 10·4 = 40 m/s. Độ lớn vận tốc v = √(vₓ² + vᵧ²) = √(30² + 40²) = 50 m/s.",
+    "Kết luận: tầm xa 120 m và tốc độ chạm đất 50 m/s; chọn A."
+  ];
+  if (all.includes("Rơi tự do từ 80 m")) return [
+    "Dữ kiện: h = 80 m, vật rơi tự do từ trạng thái nghỉ, g = 10 m/s².",
+    "Thời gian rơi: h = ½gt² ⇒ 80 = 5t² ⇒ t² = 16 ⇒ t = 4 s.",
+    "Tốc độ chạm đất: v = gt = 10·4 = 40 m/s.",
+    "Kết luận: thời gian 4 s, tốc độ 40 m/s; chọn A."
+  ];
+  if (all.includes("Vật 2 kg đang đi 18 km/h")) return [
+    "Dữ kiện: m = 2 kg; v₀ = 18 km/h; F = 4 N cùng chiều chuyển động; t = 10 s.",
+    "Bước 1 – Đổi đơn vị: 18 km/h = 18 : 3,6 = 5 m/s.",
+    "Bước 2 – Tính gia tốc bằng định luật II Newton: a = F/m = 4/2 = 2 m/s². Vì lực cùng chiều vận tốc nên vật nhanh dần đều.",
+    "Bước 3 – Tính quãng đường: s = v₀t + ½at² = 5·10 + ½·2·10² = 50 + 100 = 150 m.",
+    "Kết luận: chọn C. 150 m."
+  ];
+  const lines = raw.map(x => String(x).trim()).filter(Boolean);
+  if (!lines.length) return ["Câu này chưa có lời giải chi tiết trong dữ liệu ban đầu. Cần bổ sung lời giải đã kiểm chứng cho câu hỏi này."];
+  return lines;
+}
+function renderGuide(q) {
+  const steps = detailedGuide(q); return steps.map((step, i) => `<div class="step"><b>${steps.length > 1 ? `Bước ${i + 1}:` : "Giải thích:"}</b><br>${step}</div>`).join("");
+}
 function render() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
   if (!S.mon) {
@@ -381,13 +418,13 @@ function render() {
     if (done && S.p === "I") {
       const correct = q.options[q.answer] || "Chưa có đáp án được thiết lập";
       const chosen = q.options[r.v] || "Không xác định";
-      h += `<section class="explain"><h4>Giải thích câu hỏi</h4><p class="answer"><b>Đáp án đúng:</b> ${correct}</p>` + (r.ok ? `<p class="muted">Bạn đã chọn đúng đáp án.</p>` : `<p><b>Bạn đã chọn:</b> ${chosen}</p>`) + `<div class="reason"><b>Vì sao đáp án này đúng?</b><br>${(q.guide || []).join("<br>") || "Chưa có phần giải thích cho câu này."}</div></section>`;
+      h += `<section class="explain"><h4>Giải thích câu hỏi</h4><p class="answer"><b>Đáp án đúng:</b> ${correct}</p>` + (r.ok ? `<p class="muted">Bạn đã chọn đúng đáp án.</p>` : `<p><b>Bạn đã chọn:</b> ${chosen}</p>`) + `<div class="reason"><b>Vì sao đáp án này đúng?</b><br>${renderGuide(q)}</div></section>`;
     }
     if (done && S.p === "II") {
-      h += `<section class="explain"><h4>Đáp án và giải thích từng ý</h4>` + q.items.map((it, i) => `<div class="step"><b>${it.text.slice(0,2)} Đáp án: ${it.answer ? "Đúng" : "Sai"}.</b> <span class="muted">${r.v?.[i] === it.answer ? "Bạn làm đúng ý này." : "Bạn chọn chưa đúng ý này."}</span></div>`).join("") + `<div class="reason"><b>Giải thích:</b><br>${(q.guide || []).join("<br>") || "Đối chiếu từng nhận định với kiến thức của bài học."}</div></section>`;
+      h += `<section class="explain"><h4>Đáp án và giải thích từng ý</h4>` + q.items.map((it, i) => `<div class="step"><b>${it.text.slice(0,2)} Đáp án: ${it.answer ? "Đúng" : "Sai"}.</b> <span class="muted">${r.v?.[i] === it.answer ? "Bạn làm đúng ý này." : "Bạn chọn chưa đúng ý này."}</span></div>`).join("") + `<div class="reason"><b>Giải thích:</b><br>${renderGuide(q)}</div></section>`;
     }
     if (done && S.p === "III") {
-      h += `<section class="explain"><h4>Đáp án và cách làm</h4><p class="answer"><b>Đáp án chuẩn:</b> ${q.answer}</p>` + (r.ok ? `<p class="muted">Bạn đã nhập đúng kết quả.</p>` : `<p><b>Bạn đã nhập:</b> ${r.v}</p>`) + `<div class="reason"><b>Giải thích từng bước:</b><br>${(q.guide || []).join("<br>") || "Chưa có phần giải thích cho câu này."}</div></section>`;
+      h += `<section class="explain"><h4>Đáp án và cách làm</h4><p class="answer"><b>Đáp án chuẩn:</b> ${q.answer}</p>` + (r.ok ? `<p class="muted">Bạn đã nhập đúng kết quả.</p>` : `<p><b>Bạn đã nhập:</b> ${r.v}</p>`) + `<div class="reason"><b>Giải thích từng bước:</b><br>${renderGuide(q)}</div></section>`;
     }
     h += `<div>` + btn("go:" + (S.i - 1), "← Trước", "", S.i === 0) + btn("go:" + (S.i + 1), "Sau →", "", S.i === list.length - 1) + (done || r.n ? btn("redo", "Làm lại") : "") + `</div>`;
     app.innerHTML = h;
