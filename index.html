@@ -410,7 +410,7 @@ function render() {
     if (S.p === "II") h += q.items.map((it, i) => {
       const trueClass = done ? (it.answer ? "ok" : (r.v?.[i] === true ? "bad" : "")) : "";
       const falseClass = done ? (!it.answer ? "ok" : (r.v?.[i] === false ? "bad" : "")) : "";
-      return `<div class="box">${it.text}<br>` + btn(`tf:${i}:1`, "Đúng", trueClass, done) + btn(`tf:${i}:0`, "Sai", falseClass, done) + `</div>`;
+      return `<div class="box">${it.text}<br>` + btn(`tf:${i}:1`, "Đúng", trueClass, false) + btn(`tf:${i}:0`, "Sai", falseClass, false) + `</div>`;
     }).join("") + btn("check", "Kiểm tra", "", done);
     if (S.p === "III") h += `<input id="short" inputmode="decimal" placeholder="Nhập đáp án" ${done ? "disabled" : ""}>` + btn("check", "Kiểm tra", "", done);
     if (S.p === "IV") {
@@ -446,9 +446,14 @@ function act(a) {
   if (t === "p") Object.assign(S, { p: x, i: 0 });
   if (t === "go") S.i = +x;
   if (t === "pick") S.a[q.id] = { v: +x, ok: +x === q.answer };
-  if (t === "tf") (S.a[q.id] ||= { v: {} }).v[x] = y === "1";
+  if (t === "tf") {
+    const prev = S.a[q.id] || {};
+    const answers = (prev.v && typeof prev.v === "object" && !Array.isArray(prev.v)) ? prev.v : {};
+    answers[x] = y === "1";
+    S.a[q.id] = { v: answers }; // Xóa trạng thái đã chấm để có thể chọn/sửa lại đáp án.
+  }
   if (t === "check") {
-    if (S.p === "II") { const v = S.a[q.id]?.v || {}; if (Object.keys(v).length < 4) return alert("Chọn đủ 4 ý đã nhé"); S.a[q.id] = { v, ok: q.items.every((it, i) => v[i] === it.answer) }; }
+    if (S.p === "II") { const v = S.a[q.id]?.v || {}; if (Object.keys(v).length < q.items.length) return alert(`Chọn đủ ${q.items.length} ý đã nhé`); S.a[q.id] = { v, ok: q.items.every((it, i) => v[i] === it.answer) }; }
     else { const v = document.getElementById("short").value.trim(); if (!v) return; const n = s => Number(String(s).replace(",", ".")); S.a[q.id] = { v, ok: n(v) === n(q.answer) }; }
   }
   if (t === "step") (S.a[q.id] ||= { n: 0 }).n++;
