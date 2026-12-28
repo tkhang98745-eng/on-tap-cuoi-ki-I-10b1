@@ -408,8 +408,8 @@ function render() {
     h += `<p><b>${q.q}</b></p>`;
     if (S.p === "I") h += q.options.map((o, i) => btn("pick:" + i, o, "opt " + (done && i === q.answer ? "ok" : done && i === r.v ? "bad" : ""), done)).join("");
     if (S.p === "II") h += q.items.map((it, i) => {
-      const trueClass = done ? (it.answer ? "ok" : (r.v?.[i] === true ? "bad" : "")) : "";
-      const falseClass = done ? (!it.answer ? "ok" : (r.v?.[i] === false ? "bad" : "")) : "";
+      const trueClass = done ? (it.answer ? "ok" : (r.v?.[i] === true ? "bad" : "")) : (r.v?.[i] === true ? "on" : "");
+      const falseClass = done ? (!it.answer ? "ok" : (r.v?.[i] === false ? "bad" : "")) : (r.v?.[i] === false ? "on" : "");
       return `<div class="box">${it.text}<br>` + btn(`tf:${i}:1`, "Đúng", trueClass, false) + btn(`tf:${i}:0`, "Sai", falseClass, false) + `</div>`;
     }).join("") + btn("check", "Kiểm tra", "", done);
     if (S.p === "III") h += `<input id="short" inputmode="decimal" placeholder="Nhập đáp án" ${done ? "disabled" : ""}>` + btn("check", "Kiểm tra", "", done);
