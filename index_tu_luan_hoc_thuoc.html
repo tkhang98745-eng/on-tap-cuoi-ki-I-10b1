@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn tập cuối kì I - 10B1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+body{margin:0 auto;max-width:760px;padding:12px;background:#0f172a;color:#f1f5f9;font:15px/1.55 system-ui,sans-serif}
+button,input{font:inherit;color:inherit;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:9px 13px;margin:3px}
+.on{background:#38bdf8;color:#061324}.ok{background:#14532d;border-color:#22c55e}.bad{background:#5f1d1d;border-color:#ef4444}
+.opt{display:block;width:100%;text-align:left;box-sizing:border-box;margin:7px 0}
+.box{border:1px solid #334155;border-radius:12px;padding:10px 12px;margin:10px 0}.explain{border:1px solid #38bdf8;background:#10243b;border-radius:12px;padding:13px;margin:14px 0;line-height:1.7}.explain h4{margin:0 0 10px;color:#7dd3fc;font-size:1.05rem}.explain p{margin:8px 0}.explain .answer{padding:9px 10px;background:#123b32;border:1px solid #22c55e;border-radius:9px}.explain .reason{padding:9px 10px;background:#172f4b;border-radius:9px}.explain .step{padding:8px 10px;margin:8px 0;background:#172f4b;border-left:3px solid #38bdf8;border-radius:7px}.explain .muted{color:#cbd5e1;font-size:.92em}.tf-correct{background:#123b32!important;border-left:3px solid #22c55e!important}.tf-wrong{background:#5f1d1d!important;border-left:3px solid #ef4444!important}.tf-correct b{color:#86efac}.tf-wrong b{color:#fca5a5}.katex{font-size:1.05em}button:disabled:not(.ok):not(.bad):not(.on){opacity:.55}
+</style></head><body><h2>Ôn tập cuối kì I - 10B1</h2><main id="app"></main>
+<script>
+const QUESTIONS_DB={math:{name:"Toán 10",parts:{}},physics:{name:"Vật lí 10",parts:{}},chemistry:{name:"Hóa học 10",parts:{}}};
+(() => {
+const r = String.raw;
+const tn = (q, o, answer, g) => ({ q, options: o.split("|").map((x, i) => "ABCD"[i] + ". " + x), answer: "ABCD".indexOf(answer), guide: [g] });
+const ds = (q, items, key, g) => ({ q, items: items.map((t, i) => ({ text: "abcd"[i] + ") " + t, answer: key[i] === "Đ" })), guide: g });
+const ng = (q, answer, g) => ({ q, answer, guide: [g] });
+
+const I = [
+tn(r`Cho $B = \{a;b;c\}$. Tập nào là tập con của $B$?`, r`$\{a;d\}$|$\{b;c\}$|$\{0;a\}$|$\{a;b;c;d\}$`, "B", "Mọi phần tử của tập con phải thuộc B."),
+tn(r`Cho $A = \{2;4;6;8\}$, $B = \{1;2;3;4;5\}$. $A \cap B$ là`, r`$\{1;2;3;4;5;6;8\}$|$\{6;8\}$|$\{2;4\}$|$\{1;3;5\}$`, "C", "Giao gồm các phần tử chung: 2 và 4."),
+tn(r`Liệt kê $A = \{x \in \mathbb{Z} \mid -2 \lt x \le 3\}$`, r`$\{-1;0;1;2;3\}$|$\{-2;-1;0;1;2;3\}$|$\{-1;0;1;2\}$|$\{0;1;2;3\}$`, "A", "Không lấy −2, có lấy 3."),
+tn(r`Cặp nào là nghiệm của $x + 3y \lt 4$?`, "(1; 1)|(2; 1)|(0; 2)|(1; 0)", "D", "Thay (1; 0): 1 < 4 đúng."),
+tn(r`Hệ nào là hệ bất phương trình bậc nhất hai ẩn?`, r`$x-2y \le 3$ và $3x+y \gt 0$|$x^2+y \le 1$ và $x-y \gt 2$|$x+y+z \lt 5$ và $x-y \ge 1$|$x+y \le 4$ và $\frac{1}{x}+y \gt 1$`, "A", "Chỉ có x, y và đều bậc nhất."),
+tn(r`Với $0^\circ \lt \alpha \lt 90^\circ$, khẳng định nào sai?`, r`$\sin\alpha \gt 0$|$\cos\alpha \gt 0$|$\tan\alpha \lt 0$|$\cot\alpha \gt 0$`, "C", "Góc nhọn có mọi giá trị lượng giác dương."),
+tn(r`Tam giác đều $ABC$ cạnh $a$. Độ dài $\overrightarrow{BC}$ là`, r`$2a$|$a$|$\frac{a\sqrt3}{2}$|$0$`, "B", "Độ dài vectơ bằng độ dài đoạn BC."),
+tn(r`Với ba điểm phân biệt $A,B,C$, khẳng định nào đúng?`, r`$\overrightarrow{AB}+\overrightarrow{AC}=\overrightarrow{BC}$|$\overrightarrow{AB}-\overrightarrow{AC}=\overrightarrow{BC}$|$\overrightarrow{AB}-\overrightarrow{AC}=\overrightarrow{CB}$|$\overrightarrow{BA}+\overrightarrow{CA}=\overrightarrow{BC}$`, "C", "Quy tắc trừ: AB − AC = CB."),
+tn(r`$G$ là trọng tâm tam giác $ABC$, $M$ là trung điểm $BC$. Chọn khẳng định đúng.`, r`$\overrightarrow{AG}=\frac13\overrightarrow{AM}$|$\overrightarrow{AG}=\frac32\overrightarrow{AM}$|$\overrightarrow{GM}=-\frac12\overrightarrow{GA}$|$\overrightarrow{GA}=2\overrightarrow{GM}$`, "C", "GA = 2GM và hai vectơ ngược hướng."),
+tn(r`$\vec a=(-2;5)$. Tọa độ $-3\vec a$ là`, "(6; −15)|(−6; 15)|(−5; 2)|(6; 15)", "A", "Nhân từng tọa độ với −3."),
+tn(`Chiều cao (cm): 158; 160; 162; 166; 170; 174. Trung vị là`, "162|164|166|165", "B", "(162 + 166) : 2 = 164."),
+tn(`Điểm: 5; 6; 7; 7; 8; 8; 9; 10. Khoảng biến thiên là`, "5|4|3|10", "A", "10 − 5 = 5."),
+tn(r`$A=\{1;3;5\}$, $B=\{2;3;4;5\}$. $A \cup B$ là`, r`$\{1;2;3;4;5\}$|$\{3;5\}$|$\{1\}$|$\{2;4\}$`, "A", "Hợp gồm mọi phần tử của hai tập."),
+tn(r`$\vec u = 3\vec i - 4\vec j$ có tọa độ`, "(−4; 3)|(3; 4)|(3; −4)|(−3; 4)", "C", "Hệ số của i, j là hai tọa độ."),
+tn("A(1; −3), B(7; 1). Trung điểm I của AB là", "(4; −1)|(8; −2)|(3; 2)|(−3; −2)", "A", "Lấy trung bình cộng từng tọa độ."),
+tn(r`Vectơ nào cùng hướng với $\vec a \ne \vec 0$?`, r`$-2\vec a$|$5\vec a$|$-\frac12\vec a$|$-\sqrt3\vec a$`, "B", "Cùng hướng khi hệ số dương."),
+tn("A(1; 2), B(−2; 5), C(4; −1). Trọng tâm G là", "(3; 6)|(1,5; 3)|(1; 2)|(2; 1)", "C", "x = 3 : 3 = 1; y = 6 : 3 = 2."),
+tn(r`$\vec u=(2;-3)$, $\vec v=(4;1)$. $\vec u \cdot \vec v$ bằng`, "5|11|(8; −3)|−5", "A", "2·4 + (−3)·1 = 5."),
+tn("Số lỗi: 1; 2; 1; 3; 0; 1; 2; 4. Mốt là", "1|2|0|4", "A", "Số 1 xuất hiện nhiều nhất (3 lần)."),
+tn(r`Phương sai $s^2=9$. Độ lệch chuẩn là`, "81|3|±3|4,5", "B", "s là căn bậc hai không âm của 9.")
+];
+
+const II = [
+ds("Lớp 42 HS: 24 bóng đá, 18 cầu lông, 8 cả hai.", ["Chỉ bóng đá là 16 HS.", "Chỉ cầu lông là 10 HS.", "Có 42 HS đăng kí ít nhất một môn.", "Có 8 HS không đăng kí môn nào."], "ĐĐSĐ", ["Chỉ bóng đá 24 − 8 = 16; chỉ cầu lông 18 − 8 = 10.", "Ít nhất một môn: 16 + 10 + 8 = 34; không môn nào: 42 − 34 = 8."]),
+ds(r`Tàu đi từ A theo hướng Bắc 30 km đến B, đổi hướng $60^\circ$ (góc $ABC=120^\circ$), đi 50 km đến C.`, [r`$\cos \widehat{ABC} = -\frac12$.`, "AC = 70 km.", r`Diện tích $ABC$ là $375\sqrt3\text{ km}^2$.`, "Đi thẳng A đến C với 35 km/h mất 2 giờ."], "ĐĐĐĐ", [r`$AC^2=30^2+50^2-2\cdot30\cdot50\cos120^\circ=4900$.`, r`$S=\frac12\cdot30\cdot50\sin120^\circ=375\sqrt3$; thời gian 70 : 35 = 2 giờ.`]),
+ds("Hình bình hành ABCD tâm O, N là trung điểm CD.", [r`$\overrightarrow{BA}+\overrightarrow{BC}=\overrightarrow{BD}$`, r`$\overrightarrow{OA}+\overrightarrow{OB}+\overrightarrow{OC}+\overrightarrow{OD}=\vec0$`, r`$\overrightarrow{AN}=\overrightarrow{AD}+\frac12\overrightarrow{AB}$`, r`$\overrightarrow{BN}=\overrightarrow{AD}-\frac12\overrightarrow{AB}$`], "ĐĐĐĐ", ["Dùng quy tắc hình bình hành; O là trung điểm hai đường chéo.", "AN = AD + DN; BN = BC + CN."]),
+ds(r`A, B, C thẳng hàng (B giữa A và C), AB = 60 m. Góc nâng lên đỉnh tháp D: $\widehat{DAC}=30^\circ$, $\widehat{DBC}=45^\circ$.`, [r`$\widehat{ADB}=15^\circ$`, r`$\frac{BD}{\sin30^\circ}=\frac{AB}{\sin15^\circ}$`, r`$BD=\frac{30}{\sin15^\circ}$ m`, "CD làm tròn đến hàng phần mười là 81,9 m."], "ĐĐĐS", [r`$\widehat{ADB}=45^\circ-30^\circ=15^\circ$.`, r`$CD=BD\sin45^\circ\approx81{,}96$, làm tròn là 82,0 m.`]),
+ds("Lớp 42 HS: 26 Tin học, 20 Tiếng Anh, 6 không học lớp nào.", ["Có 36 HS đăng kí ít nhất một lớp.", "Có 10 HS đăng kí cả hai.", "Chỉ Tin học là 16 HS.", "Chỉ Tiếng Anh là 12 HS."], "ĐĐĐS", ["42 − 6 = 36; cả hai: 26 + 20 − 36 = 10.", "Chỉ Tin: 16; chỉ Anh: 10."])
+];
+
+const III = [
+ng(r`Có $50\text{ m}^2$ gỗ, làm 8 bàn loại I ($3\text{ m}^2$/bàn). Còn lại đóng được nhiều nhất mấy bàn loại II ($2\text{ m}^2$/bàn)?`, "13", "(50 − 24) : 2 = 13."),
+ng(r`Tam giác $ABC$ vuông tại A, AB = 3, BC = 5. Tính $\overrightarrow{BA}\cdot\overrightarrow{BC}$.`, "9", r`$BA\cdot BC\cdot\cos B = BA^2 = 9$.`),
+ng("Số lỗi: 0; 1; 2; 3; 4. Phương sai bằng?", "2", "Trung bình 2; (4+1+0+1+4) : 5 = 2."),
+ng(r`A(2; 1), B(−1; 4), C(5; −2), M(0; b). Tìm b để độ dài $\overrightarrow{MA}+\overrightarrow{MB}+\overrightarrow{MC}$ nhỏ nhất.`, "1", "Tổng bằng 3MG, G(2; 1). MG ngắn nhất khi b = 1."),
+ng(r`Hình thoi ABCD cạnh 6, $\widehat{BAD}=60^\circ$. Tính $\overrightarrow{AB}\cdot\overrightarrow{AD}$.`, "18", r`$6\cdot6\cdot\cos60^\circ=18$.`),
+ng("Số sách: 2; 3; 4; 5; 6; 7; 8. Độ lệch chuẩn bằng?", "2", r`Trung bình 5; phương sai $28:7=4$; $s=2$.`)
+];
+
+const IV = [
+{ q: "Điểm của An: 6; 7; 8; 8; 9; 10. Bình: 4; 6; 8; 9; 10; 11. a) Tìm tứ phân vị và khoảng tứ phân vị. b) Ai học đồng đều hơn?", steps: [
+r`An: $Q_1=7, Q_2=8, Q_3=9$, $\Delta_Q=2$.`, r`Bình: $Q_1=6, Q_2=8{,}5, Q_3=10$, $\Delta_Q=4$.`, "An đồng đều hơn vì khoảng tứ phân vị nhỏ hơn."] },
+{ q: r`Trạm O(0; 0), tàu đi thẳng từ A(2; 6) đến B(10; 2) (km). a) Tính $\overrightarrow{OA}\cdot\overrightarrow{AB}$ và AB. b) Tìm M trên đoạn AB gần O nhất.`, steps: [
+r`$\overrightarrow{OA}=(2;6)$, $\overrightarrow{AB}=(8;-4)$, tích vô hướng $=16-24=-8$.`, r`$AB=\sqrt{80}=4\sqrt5$ km.`, r`$M(2+8k;\,6-4k)$, giải $\overrightarrow{OM}\cdot\overrightarrow{AB}=0$ được $80k=8$, $k=0{,}1$.`, "M(2,8; 5,6), nằm trên đoạn AB."] }
+];
+
+const parts = { I, II, III, IV };
+for (const p in parts) parts[p].forEach((c, i) => { c.id = `toan_${p}_${i}`; c.q = `Câu ${i + 1}. ${c.q}`; });
+QUESTIONS_DB.math.parts = parts;
+})();
+(() => {
+const I = `Mạch IC ra đời năm 1958 thuộc giai đoạn nào của Vật lí?~Tiền Vật lí|Vật lí cổ điển|Vật lí hiện đại|Cách mạng công nghiệp lần 3~C~Vật lí hiện đại tính từ cuối thế kỉ XIX.
+Mục tiêu của môn Vật lí là~khám phá quy luật tổng quát nhất chi phối sự vận động của vật chất, năng lượng và tương tác ở cấp độ vi mô, vĩ mô|khám phá quy luật vận động của vật chất và năng lượng|khảo sát tương tác của vật chất ở cấp độ vi mô, vĩ mô|khám phá quy luật vận động và tương tác ở cấp độ vi mô, vĩ mô~A~Phương án A đầy đủ nhất.
+Hành động nào gây mất an toàn khi dùng thiết bị thí nghiệm?~Đọc kĩ hướng dẫn|Kiểm tra thiết bị trước khi dùng|Tự ý tháo lắp khi chưa ngắt nguồn điện|Dùng đúng hướng dẫn~C~Dễ bị điện giật.
+Dùng ampe kế có giới hạn đo thấp hơn dòng điện thực tế thì~không ảnh hưởng|thiết bị có thể hỏng hoặc cháy nổ|vẫn đúng nếu đo nhanh|ampe kế tạm ngừng rồi chạy lại~B~Vượt giới hạn đo gây quá tải.
+Sai số ngẫu nhiên xảy ra do~dụng cụ bị lệch số 0|đọc kết quả sai quy định|tác động ngẫu nhiên bên ngoài như gió, bụi|chọn đơn vị không phù hợp~C~Lệch số 0 là sai số hệ thống.
+Trước khi đo thời gian ta ước lượng khoảng thời gian để~chọn đồng hồ phù hợp|đặt mắt đúng cách|đọc kết quả chính xác|hiệu chỉnh đồng hồ~A~Chọn giới hạn đo phù hợp.
+Độ dịch chuyển d₁ tại t₁, d₂ tại t₂. Vận tốc trung bình là~(d₁ − d₂)/(t₁ + t₂)|(d₂ − d₁)/(t₂ − t₁)|(d₁ + d₂)/(t₂ − t₁)|(d₁/t₁ + d₂/t₂)/2~B~Độ dịch chuyển chia thời gian.
+Tốc độ đặc trưng cho~tính nhanh chậm của chuyển động|sự đổi hướng|khả năng duy trì chuyển động|sự đổi vị trí~A~Tốc độ cho biết nhanh hay chậm.
+Vật đi A → B rồi B → C (hai đoạn vuông góc). Nhận định đúng~Quãng đường là đoạn AB|Quãng đường là đoạn BC|Độ dịch chuyển là AB + BC|Độ dịch chuyển là đoạn AC~D~Độ dịch chuyển nối điểm đầu và cuối.
+Phát biểu SAI~Vectơ độ dịch chuyển nối vị trí đầu và cuối|Độ dịch chuyển luôn có độ lớn bằng quãng đường|Đi A → B → C → A thì độ dịch chuyển bằng 0|Độ dịch chuyển có thể âm, dương hoặc bằng 0~B~Chỉ bằng nhau khi đi thẳng, không đổi chiều.
+Đồ thị d–t là đoạn thẳng đi xuống. Vật~thẳng đều theo chiều dương|thẳng đều theo chiều âm|đứng yên|chậm dần đều~B~Độ dốc âm và không đổi.
+x = 10 − 12t (km, h). Quãng đường sau 2 h là~−24 km|24 km|−20 km|20 km~B~s = 12 · 2 = 24 km.
+Gia tốc là đại lượng~đại số, đặc trưng biến đổi của chuyển động|đại số, đặc trưng tính không đổi của vận tốc|vectơ, đặc trưng biến đổi của chuyển động|vectơ, đặc trưng sự biến đổi nhanh chậm của vận tốc~D~a = Δv/Δt.
+Xe bắt đầu tăng tốc theo chiều dương~a > 0, v > 0|a < 0, v < 0|a > 0, v < 0|a < 0, v > 0~A~Nhanh dần: a cùng dấu v.
+Phát biểu KHÔNG đúng về chuyển động thẳng biến đổi đều~Gia tốc là vectơ không đổi|Gia tốc là đại lượng đại số không đổi|Tốc độ tăng đều là nhanh dần đều|Tốc độ giảm đều là chậm dần đều~B~Gia tốc là đại lượng vectơ.
+Công thức của chuyển động chậm dần đều~v² − v₀² = ad (a, v₀ cùng dấu)|v² − v₀² = 2ad (a, v₀ trái dấu)|v − v₀ = 2ad (cùng dấu)|v² − v₀² = 2ad (cùng dấu)~B~Chậm dần thì a trái dấu v.
+Rơi tự do là chuyển động~thẳng đều|chậm dần đều|nhanh dần|nhanh dần đều~D~Gia tốc g không đổi.
+Chuyển động nào được coi là rơi tự do?~Chiếc lá rơi|Hạt bụi trong không khí|Quả tạ rơi trong không khí|Người nhảy dù~C~Sức cản không đáng kể.
+Dụng cụ đo gia tốc rơi tự do gồm đồng hồ hiện số, khối trụ, máng và~cổng quang điện, thước thẳng|cổng quang điện, thước kẹp|cần rung, thước kẹp|cần rung, thước thẳng~A~Đo thời gian bằng cổng quang.
+Tầm xa khi ném ngang~v₀√(h/g)|v₀√(2h/g)|v₀²/g|v₀²/2g~B~L = v₀t, t = √(2h/g).
+Ném ngang, theo phương Ox vật~thẳng đều|nhanh dần đều|có gia tốc g|có x = v₀t + gt²/2~A~Không có lực theo phương ngang.
+Vật đang chuyển động, mọi lực mất đi thì~dừng ngay|tiếp tục đi theo hướng cũ với vận tốc đang có|đổi hướng|chậm dần rồi dừng~B~Định luật I Newton.
+Định luật I Newton cho biết~trọng lượng|các lực trong tự nhiên|quán tính của mọi vật|liên hệ gia tốc và khối lượng~C~Còn gọi là định luật quán tính.
+Hai lực trực đối (theo định luật III)~cùng độ lớn, cùng chiều|cùng giá, cùng độ lớn, ngược chiều, đặt vào 1 vật|cùng độ lớn, ngược chiều|cùng giá, cùng độ lớn, ngược chiều, đặt vào 2 vật~D~Lực và phản lực đặt vào hai vật.
+Công thức định luật III Newton~F⃗AB = −F⃗BA|FAB = −FBA|F⃗AB = −F⃗CB|F⃗AC = −F⃗CA = 0~A~Viết dạng vectơ.
+Người nặng 600 N đứng trên đất, lực đất tác dụng lên người~bằng 600 N|bé hơn 600 N|lớn hơn 600 N|tùy nơi đứng~A~Người cân bằng: N = P.
+Xe A (3,6 km/h) va vào xe B đứng yên. Sau đó A dội lại 0,1 m/s, B đi 0,55 m/s, mB = 200 g. Tìm mA~0,1 kg|1 kg|0,85 kg|1,5 kg~A~mA(1 + 0,1) = 0,2 · 0,55.
+Lực F cho m₁ gia tốc 2 m/s², cho m₂ gia tốc 3 m/s². Hai vật dính nhau thì gia tốc (m/s²)~1,0|1,2|1,5|5~B~1/a = 1/2 + 1/3.
+Vật 2 kg đang đi 18 km/h chịu thêm lực 4 N cùng chiều. Quãng đường trong 10 s~120 m|160 m|150 m|175 m~C~a = 2; s = 5·10 + 100 = 150 m.
+F₁ = 3 N, F₂ = 4 N vuông góc. Hợp lực~1 N|7 N|5 N|25 N~C~F = √(3² + 4²).
+F₁ = 16 N, F₂ = 14 N. Hợp lực không thể bằng~5 N|20 N|30 N|1 N~D~2 N ≤ F ≤ 30 N.
+Ném ngang v₀ = 2 m/s, h = 5 m, g = 10. Tầm xa~2,82 m|1 m|1,41 m|2 m~D~t = 1 s, L = 2 m.
+Ném ngang v₀ = 30 m/s, h = 80 m, g = 10. Tầm xa và vận tốc chạm đất~120 m; 50 m/s|50 m; 120 m/s|120 m; 70 m/s|120 m; 10 m/s~A~t = 4 s; v = √(30² + 40²).
+Rơi tự do từ 80 m, g = 10. Thời gian và tốc độ chạm đất~4 s; 40 m/s|3 s; 30 m/s|1,5 s; 20 m/s|5 s; 30 m/s~A~t = √(2h/g), v = gt.
+Đồ thị v–t: (0 s; 0) → (30; 8) → (50; 0) → (60; −4) → (70; 0). Kết luận KHÔNG đúng~0–30 s: nhanh dần đều theo chiều dương|30–50 s: chậm dần đều theo chiều dương|50–60 s: chậm dần đều theo chiều âm|60–70 s: chậm dần đều theo chiều âm~C~50–60 s tốc độ tăng nên là nhanh dần.`;
+const II = `Vật 4 kg đang nghỉ, chịu lực 6 N theo phương ngang (chiều dương)~Gia tốc cùng hướng với hợp lực|Gia tốc là 1,5 m/s²|Quãng đường s = v₀t + at²/2 với a, v trái dấu|Đi được 27 m thì đạt 9 m/s~ĐĐSĐ~Nhanh dần nên a, v cùng dấu; v² = 2·1,5·27 = 81.
+Vật 2,5 kg treo đứng yên bằng dây, g = 10~Hợp lực bằng 0|Lực căng bằng trọng lượng|P và T là hai lực trực đối|Trọng lượng là 25 N~ĐĐĐĐ~P và T cùng giá, ngược chiều, cùng độ lớn (và cân bằng nhau).
+Lực tác dụng vào vật 5 kg làm vận tốc tăng từ 2 đến 8 m/s trong 3 s~Gia tốc 2 m/s²|Quãng đường trong 3 s là 12 m|Lực tác dụng là 10 N|Quãng đường trong giây thứ 2 là 5 m~ĐSĐĐ~s = 2·3 + 3² = 15 m.
+Máy bay bay ngang 200 m/s ở độ cao 1000 m thả bom, g = 10~Bom rơi theo quỹ đạo thẳng đứng|Vận tốc đầu của bom bằng vận tốc máy bay|Phải thả cách mục tiêu 2000√2 m theo phương ngang|Giảm độ cao 2 lần thì thời gian rơi giảm 2 lần~SĐĐS~Quỹ đạo là parabol; t tỉ lệ với √h.`;
+const III = `Đồ thị d–t là đoạn thẳng từ (0 h; 20 km) đến (4 h; 60 km). Vận tốc bao nhiêu km/h?~10~(60 − 20)/4.
+Rơi tự do từ 80 m, g = 10. Quãng đường trong 2 s cuối (m)?~60~80 − 20.
+Bi phóng ngang 8 m/s, tầm xa 8 m, g = 10. Độ cao h (m)?~5~t = 1 s; h = 5 m.
+Chậu hoa 3 kg treo đứng yên, g = 10. Lực căng dây (N)?~30~T = mg.
+Thanh AB nhẹ nằm ngang, bản lề A, dây BC buộc vào tường (C phía trên A). AB = 40 cm, AC = 30 cm, treo vật 3 kg tại B. Lực căng dây BC (N)?~50~T·(30/50) = 30.
+Tàu chạy 54 km/h hãm phanh với độ lớn gia tốc 1 m/s². Sau bao nhiêu giây thì dừng?~15~t = 15/1.
+Vật 250 g xuất phát nhanh dần đều, đi 1,2 m trong 4 s. Hợp lực (N)?~0,0375~a = 0,15; F = 0,25 · 0,15.
+Ô tô đi 40 km trong 30 phút, nghỉ 10 phút, đi tiếp 50 km trong 1 h. Tốc độ trung bình (km/h)?~54~90 km : 5/3 h.`;
+const IV = [
+["Đi xe đạp 3 km hướng Đông trong 5 phút, rồi 4 km hướng Bắc trong 7 phút. a) Tốc độ trung bình 5 phút đầu. b) Vận tốc trung bình cả đường.", "a) 3 km : (5/60) h = 36 km/h.", "b) Độ dịch chuyển √(3² + 4²) = 5 km; thời gian 0,2 h.", "Vận tốc trung bình 25 km/h."],
+["Ô tô từ A (đứng yên) nhanh dần đều với lực kéo 4000 N, đi 30 m đạt 6 m/s tại B. Bỏ qua ma sát, g = 10. a) Gia tốc. b) Khối lượng. c) Tại B tắt máy, lên dốc 30°, đi xa nhất bao nhiêu?", "a) a = 6²/(2·30) = 0,6 m/s².", "b) m = 4000/0,6 ≈ 6666,7 kg.", "c) a = −g·sin30° = −5 m/s²; s = 36/10 = 3,6 m."],
+["Đèn 100 N treo giữa dây, hai nhánh hợp góc 150°. a) Các lực tác dụng. b) Lực căng mỗi nhánh.", "Đèn chịu P hướng xuống và hai lực căng dọc theo hai nhánh dây.", "Cân bằng theo phương đứng: 2T·cos75° = 100.", "T ≈ 193,2 N."],
+["Ném ngang, sau 0,5 s vật chạm đất cách chỗ ném 5 m theo phương ngang, g = 10. a) Độ cao. b) Vận tốc ném. c) Vận tốc chạm đất. d) Góc giữa vận tốc và phương ngang sau 0,2 s.", "a) h = 10·0,5²/2 = 1,25 m.", "b) v₀ = 5/0,5 = 10 m/s.", "c) v = √(10² + 5²) ≈ 11,18 m/s.", "d) tan α = 2/10 nên α ≈ 11,3°."],
+["Vật rơi không vận tốc đầu từ 320 m, g = 10. a) Vận tốc chạm đất và thời gian rơi. b) Quãng đường 2 s đầu và 2 s cuối.", "a) t = 8 s; v = 80 m/s.", "b) 2 s đầu: 20 m.", "2 s cuối: 320 − 180 = 140 m."],
+["Bóng 200 g bay 90 km/h đập vuông góc vào tường, bật lại 54 km/h, va chạm 0,05 s. Tính lực tường tác dụng.", "Chọn chiều dương là chiều bật ra: v₁ = −25, v₂ = 15 m/s.", "a = (15 + 25)/0,05 = 800 m/s².", "F = 0,2 · 800 = 160 N."],
+["Xe tải 2,5 tấn chạy 90 km/h, xe phía trước cách 70 m dừng đột ngột. Tính lực cản tối thiểu để không va chạm (bỏ qua thời gian phản ứng).", "v = 25 m/s, quãng đường hãm tối đa 70 m.", "a = 25²/(2·70) ≈ 4,46 m/s².", "F = 2500 · 4,46 ≈ 11 161 N."]
+];
+const tao = (t, p, fn) => t.split("\n").map(d => fn(d.split("~")));
+const parts = {
+ I: tao(I, "I", ([q, o, a, g]) => ({ q, options: o.split("|").map((x, i) => "ABCD"[i] + ". " + x), answer: "ABCD".indexOf(a), guide: [g] })),
+ II: tao(II, "II", ([q, o, k, g]) => ({ q, items: o.split("|").map((t, i) => ({ text: "abcd"[i] + ") " + t, answer: k[i] === "Đ" })), guide: [g] })),
+ III: tao(III, "III", ([q, answer, g]) => ({ q, answer, guide: [g] })),
+ IV: IV.map(([q, ...steps]) => ({ q, steps }))
+};
+for (const p in parts) parts[p].forEach((c, i) => { c.id = `ly_${p}_${i}`; c.q = `Câu ${i + 1}. ${c.q}`; });
+QUESTIONS_DB.physics.parts = parts;
+})();
+QUESTIONS_DB.chemistry.parts.IV = [
+["Cho K (Z = 19), N (Z = 7), Si (Z = 14), Mg (Z = 12). a) Xác định ô, chu kì, nhóm. b) Sắp xếp theo chiều giảm dần bán kính và giải thích.",
+ "K: ô 19, chu kì 4, nhóm IA. N: ô 7, chu kì 2, nhóm VA.", "Si: ô 14, chu kì 3, nhóm IVA. Mg: ô 12, chu kì 3, nhóm IIA.", "Bán kính: K > Mg > Si > N.", "K có nhiều lớp electron nhất; Mg và Si cùng chu kì, Si có điện tích hạt nhân lớn hơn nên nhỏ hơn; N chỉ có 2 lớp."],
+["X, Y, Z, T có Z lần lượt là 9, 17, 33, 35. Sắp xếp tăng dần độ âm điện và giải thích.",
+ "X là F, Y là Cl, Z là As, T là Br.", "Cùng chu kì 4, Br đứng sau As nên độ âm điện As < Br.", "Cùng nhóm VIIA, độ âm điện giảm từ trên xuống: Br < Cl < F.", "Kết quả: Z < T < Y < X."],
+["Cho Na, Mg, Al. a) So sánh tính kim loại. b) So sánh tính base của NaOH, Mg(OH)₂, Al(OH)₃.",
+ "Ba nguyên tố cùng chu kì 3, Z tăng dần.", "Trong một chu kì, tính kim loại giảm: Na > Mg > Al.", "Tính base giảm: NaOH > Mg(OH)₂ > Al(OH)₃ (Al(OH)₃ lưỡng tính)."],
+["Viết công thức electron, Lewis, cấu tạo của H₂O, NH₃, CO₂, H₂S. (Công thức electron: thay mỗi gạch bằng 2 chấm.)",
+ "H₂O: H−O−H, O còn 2 cặp electron riêng.", "NH₃: N liên kết đơn với 3 H, N còn 1 cặp electron riêng.", "CO₂: O=C=O, mỗi O còn 2 cặp electron riêng.", "H₂S: H−S−H, S còn 2 cặp electron riêng.", "Công thức Lewis vẽ cả gạch liên kết và cặp electron riêng; công thức cấu tạo chỉ giữ gạch liên kết."],
+["Cho F₂, N₂, HCl, CH₄. a) Viết công thức Lewis. b) Phân tử nào có liên kết phân cực, không phân cực?",
+ "F−F: mỗi F còn 3 cặp electron riêng.", "N≡N: mỗi N còn 1 cặp electron riêng.", "H−Cl: Cl còn 3 cặp riêng. CH₄: C liên kết đơn với 4 H.", "Phân cực: HCl (hiệu độ âm điện ≈ 0,96).", "Không phân cực: F₂, N₂, CH₄ (C−H có hiệu độ âm điện ≈ 0,35, nhỏ hơn 0,4)."],
+["Mg có ²⁴Mg (78,99%), ²⁵Mg (10,00%), ²⁶Mg (11,01%). a) Tính nguyên tử khối trung bình. b) Tính khối lượng 0,5 mol Mg.",
+ "A = (24·78,99 + 25·10 + 26·11,01) / 100", "A ≈ 24,32.", "m = 0,5 · 24,32 = 12,16 g."],
+["Br có ⁷⁹Br và ⁸¹Br, nguyên tử khối trung bình 79,91. a) Tính % mỗi đồng vị. b) Tính % khối lượng ⁸¹Br trong NaBr (Na = 23).",
+ "Gọi x là % ⁷⁹Br: 79x + 81(100 − x) = 7991.", "⁷⁹Br: 54,5%; ⁸¹Br: 45,5%.", "M(NaBr) = 23 + 79,91 = 102,91.", "%m ⁸¹Br = (0,455 · 81) / 102,91 · 100% ≈ 35,81%."],
+["Tự nhiên: ¹²C 98,89%, ¹³C 1,11%. Mẫu của vận động viên có nguyên tử khối trung bình 12,0098. Tính % mỗi đồng vị và cho biết có nghi ngờ doping không.",
+ "Gọi x là tỉ lệ ¹³C: 12(1 − x) + 13x = 12,0098.", "x = 0,0098: ¹³C 0,98%, ¹²C 99,02%.", "¹³C thấp hơn tự nhiên (0,98% < 1,11%) nên có nghi ngờ dùng doping."]
+].map(([q, ...steps], i) => ({ id: `hoa_IV_${i}`, q: `Câu ${i + 1}. ${q}`, steps }));
+(() => {
+const I = `Nguyên tử chứa những hạt mang điện là~proton và α|proton và neutron|proton và electron|electron và neutron~C~Proton mang điện +, electron mang điện −.
+Hạt nào có khối lượng không đáng kể?~Proton|Neutron|Electron|Neutron và electron~C~Electron chỉ khoảng 0,00055 amu.
+Thông tin nào KHÔNG đúng?~Proton mang điện dương, nằm trong hạt nhân, khoảng 1 amu|Electron mang điện âm, nằm trong hạt nhân, khoảng 0 amu|Neutron không mang điện, khoảng 1 amu|Nguyên tử trung hòa, lớn hơn nhiều so với hạt nhân, khối lượng gần bằng hạt nhân~B~Electron nằm ở lớp vỏ.
+Nguyên tử H (1 p, 1 e): hạt nhân nặng gấp lớp vỏ khoảng~100 lần|1000 lần|1818 lần|10000 lần~C~1 : 0,00055 ≈ 1818.
+Định nghĩa đúng về đồng vị~Những nguyên tố cùng số khối|Những nguyên tố cùng điện tích hạt nhân|Những nguyên tử cùng điện tích hạt nhân và số khối|Những nguyên tử cùng số proton, khác số neutron~D~Cùng Z, khác N.
+Nguyên tử ²⁷₁₃Al có số proton và neutron là~13 và 13|13 và 14|12 và 14|13 và 15~B~N = 27 − 13 = 14.
+Kí hiệu ᴬ_Z X cho biết~số khối và kí hiệu|số hiệu và kí hiệu|nguyên tử khối và số neutron|kí hiệu, số khối và số hiệu nguyên tử~D~A là số khối, Z là số hiệu.
+Orbital nguyên tử (AO) là~đám mây electron hình cầu|đám mây electron hình số 8 nổi|khu vực quanh hạt nhân có xác suất gặp electron lớn nhất (khoảng 90%)|quỹ đạo xác định của electron~C~AO là vùng xác suất, không phải quỹ đạo.
+Mỗi orbital chứa tối đa~1 electron|2 electron|3 electron|4 electron~B~2 electron tự quay ngược chiều.
+Lớp M (n = 3) chứa tối đa~2|8|18|32~C~2n² = 18.
+Dãy phân lớp đã bão hòa~s¹, p³, d⁷, f¹²|s², p⁵, d⁹, f¹³|s², p⁴, d¹⁰, f¹¹|s², p⁶, d¹⁰, f¹⁴~D~s, p, d, f tối đa 2, 6, 10, 14.
+Cấu hình của Na (Z = 11)~1s²2s²2p⁵3s²|1s²2s²2p⁶3s¹|1s²2s²2p⁶3s²|1s²2s²2p⁴3s¹~B~11 electron điền theo mức năng lượng.
+X có 6 electron ở lớp M. Số proton của X là~6|8|14|16~D~2 + 8 + 6 = 16.
+X: 1s²2s²2p⁶3s²3p¹. X là~kim loại|phi kim|khí hiếm|nguyên tố d~A~3 electron lớp ngoài cùng (Al).
+Bảng tuần hoàn KHÔNG sắp xếp theo nguyên tắc nào?~Mỗi nguyên tố một ô|Tăng dần khối lượng nguyên tử|Cùng số lớp electron xếp một hàng|Cùng số electron hóa trị xếp một cột~B~Sắp theo điện tích hạt nhân.
+Số chu kì nhỏ và chu kì lớn là~3 và 3|4 và 4|3 và 4|4 và 3~C~Nhỏ: 1–3; lớn: 4–7.
+Chu kì gồm các nguyên tố có cùng~số electron|số lớp electron|số electron hóa trị|số electron lớp ngoài cùng~B~Số thứ tự chu kì = số lớp.
+Ô nguyên tố KHÔNG cho biết~kí hiệu|tên|số hiệu nguyên tử|số khối của hạt nhân~D~Ô ghi nguyên tử khối trung bình, không ghi số khối.
+Nhóm A gồm các nguyên tố~s|p|d và f|s và p~D~Nhóm B mới là d, f.
+Nguyên tố Z = 15 thuộc loại~s|p|d|f~B~Electron cuối ở phân lớp 3p.
+Trong một chu kì, khi Z tăng thì~bán kính và độ âm điện giảm|bán kính và độ âm điện tăng|bán kính tăng, độ âm điện giảm|bán kính giảm, độ âm điện tăng~D~Hạt nhân hút electron mạnh hơn.
+Kim loại mạnh nhất và độ âm điện lớn nhất là~K và Cl|F và Cs|Cs và F|Cl và K~C~Cs ở góc dưới trái, F ở góc trên phải.
+Dãy tính kim loại tăng dần~Al, Mg, Na, K|Mg, Al, Na, K|K, Na, Mg, Al|Na, K, Mg, Al~A~Al < Mg < Na < K.
+Bán kính giảm dần của F, S, Cl, Si~Si > S > Cl > F|F > Cl > Si > S|Si > S > F > Cl|F > Cl > S > Si~A~Si > S > Cl (cùng chu kì), Cl > F (cùng nhóm).
+R: 1s²2s²2p⁶3s²3p⁴. Hợp chất khí với H và oxide cao nhất~RH₃, R₂O₃|RH₄, RO₂|RH₄, R₂O₅|RH₂, RO₃~D~R thuộc nhóm VIA.
+Hydroxide ứng với hóa trị cao nhất của Na và S~NaOH; H₂SO₃|Na(OH)₂; H₂SO₄|NaOH; H₂SO₄|Na(OH)₂; H₂SO₃~C~Na hóa trị I, S hóa trị VI.
+X, Y, Z cùng chu kì. Oxide của X làm quỳ hóa hồng, của Y làm quỳ hóa xanh, của Z tác dụng cả acid và base. Thứ tự Z tăng dần~X, Y, Z|Y, Z, X|Z, Y, X|Y, X, Z~B~Kim loại Y, rồi lưỡng tính Z, rồi phi kim X.
+Tính chất biến đổi tuần hoàn theo chiều tăng của~điện tích hạt nhân|khối lượng nguyên tử|bán kính|số lớp electron~A~Định luật tuần hoàn.
+X ở chu kì 3, nhóm IIA. Cấu hình của X~1s²2s²2p⁶3s¹|1s²2s²2p⁶|1s²2s²2p⁶3s²3p¹|1s²2s²2p⁶3s²~D~3 lớp, 2 electron ngoài cùng.
+R³⁺ có phân lớp ngoài cùng 2p⁶. Oxide, hydroxide của R~R₂O₃, R(OH)₃ (lưỡng tính)|RO₃, H₂RO₄|RO₂, H₂RO₃|RO, R(OH)₂~A~R là Al.
+Theo quy tắc octet, nguyên tử muốn giống~kim loại kiềm|kim loại kiềm thổ|halogen|khí hiếm gần kề~D~Cấu hình khí hiếm bền vững.
+Oxygen (Z = 8) có xu hướng~nhường 6 e|nhận 2 e|nhường 8 e|nhận 6 e~B~Có 6 e ngoài cùng, thiếu 2.
+Phân tử mà mọi nguyên tử đạt octet~BeH₂|AlCl₃|PCl₅|SiF₄~D~Si và F đều có 8 e.
+Liên kết ion là lực hút tĩnh điện giữa~cation và anion|các anion|cation và electron tự do|electron và hạt nhân~A~Hai ion trái dấu.
+Dãy đều có liên kết ion~Cl₂, Br₂, H₂, HCl|HCl, H₂S, NaCl, N₂O|Na₂O, KCl, BaCl₂, NaCl|MgO, H₂SO₄, H₃PO₄, HCl~C~Kim loại điển hình với phi kim.
+Tính chất đúng của hợp chất ion~Nóng chảy thấp|Tan tốt trong dung môi không cực|Tinh thể rắn ở điều kiện thường|Dẫn điện tốt khi rắn~C~Lực hút ion mạnh.
+Bán kính Al so với Al³⁺~bằng nhau|Al lớn hơn|Al nhỏ hơn|không dự đoán được~B~Al³⁺ mất cả lớp ngoài cùng.
+Liên kết cộng hóa trị hình thành bằng~một electron chung|cho nhận hoàn toàn electron|cặp electron chỉ do một nguyên tử góp|một hay nhiều cặp electron chung~D~Dùng chung cặp electron.
+Chất có liên kết cộng hóa trị không cực~LiCl|CF₂Cl₂|HCl|N₂~D~Hai nguyên tử giống nhau.
+Chất có liên kết cộng hóa trị phân cực~O₂|Cl₂|HCl|N₂~C~H và Cl khác độ âm điện.
+X (Z = 20), Y (Z = 17). Công thức và loại liên kết~XY: cộng hóa trị|X₂Y₃: cộng hóa trị|X₂Y: ion|XY₂: ion~D~CaCl₂.
+Số liên kết σ và π trong C₂H₂~2 và 3|3 và 1|2 và 2|3 và 2~D~H−C≡C−H.
+Liên kết tạo bởi xen phủ s–p~H₂|Cl₂|HCl|O₂~C~H dùng AO s, Cl dùng AO p.
+Chất có cả liên kết cộng hóa trị và ion~CH₂O|CH₄|Na₂O|KOH~D~K⁺ và OH⁻; O−H là cộng hóa trị.
+Phát biểu đúng về liên kết hydrogen~Phân tử nào có H cũng tạo được|Do góp chung electron giữa H và nguyên tử âm điện lớn|Là liên kết yếu nhất giữa các phân tử|Ảnh hưởng đến nhiệt độ sôi, nóng chảy mạnh hơn van der Waals~D~Liên kết hydrogen mạnh hơn van der Waals.
+H₂O, NH₃, HF, H₂S, CO₂, HCl: số chất tạo liên kết hydrogen cùng loại~3|4|5|6~A~H₂O, NH₃, HF.
+Độ mạnh giảm dần~ion > cộng hóa trị > hydrogen > van der Waals|ion > cộng hóa trị > van der Waals > hydrogen|cộng hóa trị > ion > hydrogen > van der Waals|van der Waals > hydrogen > cộng hóa trị > ion~A~Liên kết hóa học mạnh hơn tương tác giữa phân tử.
+Ethanol tan vô hạn trong nước chủ yếu do~cả hai đều phân cực|tạo liên kết hydrogen với nhau|ethanol liên kết hydrogen với ethanol|van der Waals mạnh~B~Liên kết hydrogen giữa nước và ethanol.
+Halogen có nhiệt độ sôi cao nhất~F₂|Cl₂|Br₂|I₂~D~I₂ có nhiều electron, van der Waals mạnh nhất.
+Lưỡng cực tạm thời xuất hiện do chuyển động của~các nguyên tử|các electron|các proton|neutron và proton~B~Electron phân bố lệch trong chốc lát.`;
+
+const II = `Nguyên tố X có Z = 17~Có 3 lớp electron|Phân lớp năng lượng cao nhất 3p chứa 5 e|Lớp ngoài cùng có 3 e độc thân|X là phi kim điển hình~ĐĐSĐ~Cl: [Ne]3s²3p⁵, chỉ 1 e độc thân.
+Mô hình nguyên tử hiện đại và AO~Electron chuyển động theo quỹ đạo tròn xác định|AO s hình cầu, AO p hình số 8 nổi|Lớp M có tối đa 3 phân lớp, 9 AO|Fe (Z = 26) [Ar]3d⁶4s² là phi kim~SĐĐS~Electron không có quỹ đạo xác định; Fe là kim loại.
+Cho Na, Mg, S (Z = 16), Ar~Đều có 3 lớp electron|Mỗi AO chứa tối đa 2 e ngược chiều tự quay|S có 2 e độc thân|Na, Mg là phi kim vì ít e ngoài cùng~ĐĐĐS~Na, Mg là kim loại.
+Y có tổng e ở các phân lớp p là 11~Cấu hình 1s²2s²2p⁶3s²3p⁵|Có 7 e lớp ngoài cùng|Lớp L có 4 AO chứa e|Tính chất cơ bản là kim loại mạnh~ĐĐĐS~Y là Cl, phi kim.
+Sự tạo thành NaCl~Tạo bởi lực hút giữa Na⁺ và Cl⁻|Mỗi Na⁺ được bao quanh bởi 6 Cl⁻ và ngược lại|Na nhận 1 e, Cl nhường 1 e|Là chất rắn, nóng chảy khoảng 801 °C~ĐĐSĐ~Na nhường e, Cl nhận e.
+Hợp chất MgO~Liên kết trong MgO là ion|Mg²⁺ và O²⁻ có cấu hình của Ne|Mg nhường 2 e cho O|MgO nóng chảy thấp hơn NaCl do điện tích ion nhỏ hơn~ĐĐĐS~Điện tích ion của MgO lớn hơn nên nóng chảy cao hơn.
+X (Z = 19), Y (Z = 8)~X nhường 1 e tạo X⁺|Hợp chất là XY₂|Liên kết X–Y là ion|Hợp chất là chất rắn, nóng chảy hoặc tan thì dẫn điện~ĐSĐĐ~Hợp chất là X₂Y (K₂O). Đề xét tính dẫn điện của hợp chất ion.
+Hợp chất CaF₂~Tạo bởi lực hút giữa Ca²⁺ và F⁻ (tỉ lệ 1 : 2)|Ion sắp xếp luân phiên tạo mạng bền|Mỗi Ca nhường 2 e cho một F|Nóng chảy cao, khó bay hơi~ĐĐSĐ~Mỗi F chỉ nhận 1 e nên cần 2 nguyên tử F.`;
+
+const III = `Có bao nhiêu chu kì nhỏ?~3~Chu kì 1, 2, 3.
+Bảng tuần hoàn có bao nhiêu cột?~18~18 cột, gồm 16 nhóm.
+P (Z = 15) ở chu kì mấy?~3~Có 3 lớp electron.
+CH₄, H₂O, HF, NH₃, CH₃OH, HCl: bao nhiêu chất tạo liên kết hydrogen cùng loại?~4~H₂O, HF, NH₃, CH₃OH.
+H₂O và HF tạo tối đa bao nhiêu kiểu liên kết hydrogen?~4~O···H−O, F···H−F, O···H−F, F···H−O.
+He, Ne, Ar, Kr, Xe: bao nhiêu khí hiếm sôi cao hơn Ar?~2~Kr và Xe.
+X, Y cùng nhóm A, hai chu kì liên tiếp, tổng proton 30, Zx < Zy. Tìm Zx.~11~Na (11) và K (19).
+M²⁺ có phân lớp ngoài cùng 3d⁶, X⁻ là 3p⁶. Tổng số proton của M và X?~43~Fe (26) + Cl (17).
+Ne: ²⁰Ne 90,9%, ²¹Ne 0,3%, ²²Ne 8,8%. Nguyên tử khối trung bình (1 chữ số thập phân)?~20,2~(20·90,9 + 21·0,3 + 22·8,8)/100 ≈ 20,18.
+Cu có ⁶³Cu và ⁶⁵Cu, nguyên tử khối trung bình 63,54. % số nguyên tử ⁶⁵Cu?~27~63 + 2x = 63,54 nên x = 0,27.`;
+
+const tao = (text, p, fn) => text.split("\n").map((d, i) => {
+  const c = fn(d.split("~"));
+  return { ...c, id: `hoa_${p}_${i}`, q: `Câu ${i + 1}. ${c.q}` };
+});
+Object.assign(QUESTIONS_DB.chemistry.parts, {
+  I: tao(I, "I", ([q, o, a, g]) => ({ q, options: o.split("|").map((x, i) => "ABCD"[i] + ". " + x), answer: "ABCD".indexOf(a), guide: [g] })),
+  II: tao(II, "II", ([q, o, k, g]) => ({ q, items: o.split("|").map((t, i) => ({ text: "abcd"[i] + ") " + t, answer: k[i] === "Đ" })), guide: [g] })),
+  III: tao(III, "III", ([q, answer, g]) => ({ q, answer, guide: [g] }))
+});
+})();
+(() => {
+const I = `Đặc điểm đúng về tế bào nhân sơ: (I) Kích thước 1–5 µm. (II) S/V lớn. (III) Đã có nhân hoàn chỉnh. (IV) Trao đổi chất, sinh trưởng, sinh sản nhanh.~(I), (II), (IV)|(I), (III), (IV)|(I), (III)|(II), (III), (IV)~A~Tế bào nhân sơ chưa có nhân hoàn chỉnh.
+Chức năng của thành tế bào nhân sơ: (I) Quy định hình dạng. (II) Chống lại sức trương nước. (III) Tổng hợp protein. (IV) Lưu trữ thông tin di truyền. (V) Bảo vệ tế bào.~(I), (II), (V)|(I), (III), (IV)|(I), (III)|(II), (III), (V)~A~Tổng hợp protein là của ribosome.
+3 thành phần chính của tế bào nhân sơ~thành tế bào, màng sinh chất, nhân|màng sinh chất, tế bào chất, vùng nhân|màng sinh chất, thành tế bào, vùng nhân|thành tế bào, tế bào chất, nhân~B~Vùng nhân chưa có màng bao bọc.
+Đặc điểm của vùng nhân: (I) Mang thông tin di truyền. (II) Có màng đơn. (III) Không có màng nhân. (IV) Gồm một phân tử DNA xoắn kép, dạng vòng.~(II), (IV)|(I), (III), (IV)|(I), (III)|(II), (III), (IV)~B~Vùng nhân không có màng.
+Thành phần KHÔNG thuộc tế bào chất~Ribosome|Bộ máy Golgi|Màng sinh chất|Ti thể~C~Màng sinh chất bao ngoài tế bào chất.
+Chức năng chung của tế bào chất~điều khiển mọi hoạt động|nơi diễn ra nhiều hoạt động sống|bảo vệ tế bào|quy định tính thấm chọn lọc~B~Nhiều phản ứng diễn ra ở đây.
+Giải thích đúng cho tính động của màng~Protein xuyên qua hoặc bám mặt trong lớp phospholipid|Phospholipid và protein có khả năng chuyển động linh hoạt|Protein màng luôn được đổi mới|Cholesterol xen kẽ phospholipid~B~Các phân tử di chuyển được trong màng.
+Cấu trúc ti thể khác lục lạp ở điểm~màng trong gấp nếp tạo mào|có DNA vòng nhỏ|có enzyme tổng hợp ATP|có hai lớp màng~A~Lục lạp không có mào.
+Lục lạp có chức năng~chuyển quang năng thành hóa năng|đóng gói, vận chuyển sản phẩm|chuyển hóa đường, khử độc|tổng hợp, vận chuyển lipid~A~Lục lạp quang hợp.
+Chức năng của lưới nội chất trơn~bao gói sản phẩm|tổng hợp protein tiết và protein màng|vận chuyển protein ra ngoài|chuyển hóa đường và phân hủy chất độc~D~Protein tiết do lưới nội chất hạt tổng hợp.
+Trung tâm sản xuất, kho chứa, biến đổi và phân phối sản phẩm~Ribosome|Bộ máy Golgi|Không bào|Lưới nội chất~B~Golgi đóng gói và phân phối.
+"Nhà máy điện" cung cấp ATP~Lysosome|Ti thể|Không bào|Lưới nội chất~B~Ti thể hô hấp tế bào.
+Vận chuyển protein ra khỏi tế bào nhân thực cần~lưới nội chất hạt, Golgi, túi tiết, màng tế bào|lưới nội chất trơn, Golgi, túi tiết, không bào|Golgi, túi tiết, màng tế bào|ribosome, Golgi, nhân, màng tế bào~A~Tổng hợp, đóng gói rồi xuất bào.
+Tế bào có nhiều ti thể nhất~biểu bì|hồng cầu|cơ tim|xương~C~Cơ tim cần nhiều năng lượng.
+Trao đổi chất ở tế bào gồm~hấp thụ dinh dưỡng và phân chia|vận chuyển các chất và chuyển hóa năng lượng|truyền thông tin di truyền|hình thành màng~B~Gồm vận chuyển và chuyển hóa.
+Rau ngâm nước muối loãng vẫn giòn nhờ~màng sinh chất co lại|thành tế bào cứng giữ hình dạng|protein màng biến tính|nước thẩm thấu ra làm tế bào teo~B~Thành tế bào giữ hình dạng.
+Chức năng của khung xương tế bào: (I) Trao đổi chất có chọn lọc. (II) Giá đỡ cơ học. (III) Neo giữ bào quan. (IV) Giữ hình dạng tế bào động vật.~(I), (III), (IV)|(I), (II), (III), (IV)|(I), (IV)|(II), (III), (IV)~D~(I) là chức năng của màng sinh chất.
+Thành phần chính của màng sinh chất~phospholipid và steroid|khung xương tế bào|phospholipid và glycoprotein|phospholipid và protein~D~Mô hình khảm động.
+KHÔNG phải chức năng của màng sinh chất~Tổng hợp protein để tiết ra ngoài|Nhận biết tế bào|Tiếp nhận và truyền tín hiệu|Vận chuyển chất qua màng~A~Ribosome tổng hợp protein.
+Đồng hóa là~tổng hợp chất phức tạp từ chất đơn giản|chuỗi phản ứng kế tiếp|mọi phản ứng trong tế bào|phân giải chất và giải phóng năng lượng~A~Đồng hóa là tổng hợp.
+Ý đúng về vận chuyển thụ động~cần năng lượng|từ nồng độ thấp đến cao|từ nồng độ cao đến thấp|chỉ có ở động vật~C~Theo chiều nồng độ.
+Liên hệ giữa cấu tạo và chức năng màng~cứng, cố định → bảo vệ|khảm động → linh hoạt trong trao đổi chất|xốp → khuếch tán dễ dàng|dày → ngăn chất có chọn lọc~B~Khảm động giúp màng linh hoạt.
+Trao đổi chất ở tế bào là vận chuyển các chất~ra, vào qua màng|ra khỏi qua màng|ra khỏi qua thành|ra, vào qua thành~A~Qua màng tế bào.
+Ý nghĩa của vận chuyển chủ động~ổn định tế bào bằng cách vận chuyển thuận gradient|vận chuyển ngược gradient dù tốn năng lượng|khuếch tán nước vào nhờ thẩm thấu|hấp thu chất bằng thực bào~B~Lấy được chất cần dù nồng độ thấp.
+Môi trường ưu trương, tế bào thực vật co nguyên sinh vì~chất tan đi vào|chất tan đi ra|nước đi vào|nước thẩm thấu từ tế bào ra~D~Mất nước.
+Điểm chung của nhập bào và xuất bào~không tốn năng lượng|không cần biến dạng màng|đều nhờ kênh protein|đều liên quan đến biến dạng màng~D~Màng tạo hoặc dung hợp túi.
+Vận chuyển chủ động và xuất, nhập bào tốn năng lượng vì~tế bào chủ động lấy chất|phải dùng chất mang|đi ngược nồng độ hoặc phải biến dạng màng|chất vận chuyển có năng lượng lớn~C~Cần ATP.
+Có mấy cách đưa chất tan vào tế bào: (I) Khuếch tán qua lớp phospholipid. (II) Qua kênh protein. (III) Biến dạng màng. (IV) Qua kênh đặc hiệu có tốn ATP.~1|2|3|4~D~Cả bốn đều đưa được chất tan vào.
+Bạch cầu "nuốt" vi khuẩn bằng~khuếch tán đơn giản|ẩm bào|thực bào|xuất bào~C~Thực bào là một dạng nhập bào.
+Muối dưa cà cần lượng muối vừa đủ để~rau hút nước trương lên|tạo môi trường ưu trương rút nước, ức chế vi khuẩn|kích thích quang hợp|tăng tốc enzyme~B~Ưu trương ức chế vi khuẩn gây hỏng.
+Truyền tin tế bào là~trao đổi chất với môi trường|phát tán và nhận phân tử tín hiệu giữa các tế bào|phân chia tế bào|vận chuyển ion qua kênh~B~Giao tiếp giữa các tế bào.
+Ở giai đoạn tiếp nhận, phối tử gắn thụ thể làm~thụ thể đổi hình dạng và hoạt hóa|phá vỡ màng|tổng hợp ngay ATP|ngừng trao đổi chất~A~Thụ thể được hoạt hóa.
+Cùng một tín hiệu gây đáp ứng khác nhau vì~tín hiệu bị biến tính|tế bào có thụ thể, con đường truyền tin hoặc protein đáp ứng khác nhau|một số tế bào không nhân|tốc độ khuếch tán nước khác nhau~B~Mỗi loại tế bào có bộ protein riêng.`;
+const II = `Nhuộm Gram (Hình 1)~Dựa vào màu thành tế bào phân biệt được Gram dương, Gram âm|Gram âm có lớp peptidoglycan mỏng nên không giữ màu tím, bắt màu đỏ|Gram dương peptidoglycan dày nên bệnh do chúng gây ra khó tiêu diệt hơn|Nhuộm Gram nhanh hơn nuôi cấy, giúp định hướng điều trị sớm~ĐĐSĐ~Gram âm có màng ngoài nên thường khó tiêu diệt hơn.
+Màng sinh chất (xem Hình 3 trên đề giấy)~A là thành phần chính, A1 là đầu kị nước, A2 là đuôi ưa nước|Đây là màng tế bào thực vật do có thành phần E|G, F là protein xuyên màng; B, C, D là chuỗi carbohydrate làm tăng ổn định màng|Ghép mô cần chú ý tương thích thành phần C để tránh đào thải~SSSĐ~Đầu ưa nước, đuôi kị nước; E là cholesterol (tế bào động vật); ổn định màng là nhờ cholesterol.`;
+const III = `Hình 1 (trên đề giấy) có 3 cách vận chuyển (a, b, c). Bao nhiêu cách là khuếch tán tăng cường?~2~(b) và (c) đi qua protein.
+Số nhận định đúng: a) Protein bám màng chỉ ở mặt ngoài. b) Màng là cửa ngõ ngăn cách tế bào với môi trường. c) Phospholipid, protein thường chuyển động quanh vị trí. d) Lớp kép phospholipid tạo tính mềm dẻo.~3~b, c, d đúng.
+Hoạt động nào có vận chuyển chủ động (viết liền số từ bé đến lớn): (1) Rễ hút nước. (2) Tảo biển hấp thu iod. (3) O₂ từ phế nang vào máu. (4) Ống thận tái hấp thu glucose.~24~Iod và glucose đi ngược nồng độ.
+Hình 8 (trên đề giấy): vị trí số mấy là ẩm bào?~2~Ẩm bào lấy dịch lỏng.
+Truyền tin: (1) Tiếp nhận xảy ra khi tín hiệu gắn vào thụ thể. (2) Thụ thể giữ nguyên hình dạng. (3) Truyền tin là chuỗi tương tác phân tử tới đích. (4) Kết quả chỉ là thay đổi tốc độ phiên mã. Viết liền số các ý đúng.~13~(2) sai vì thụ thể đổi hình dạng; (4) sai vì có nhiều kiểu đáp ứng.`;
+const IV = [
+["Hình 8.1 mô tả cấu tạo tế bào thực vật và tế bào động vật. Vị trí 1, 2, 3, 4 tương ứng với các bào quan nào?", "Dựa vào hình: xác định các thành phần được đánh số theo chú thích của hình. Các thành phần cơ bản cần nhận biết gồm thành tế bào, màng sinh chất, tế bào chất và nhân. Đối chiếu vị trí mũi tên trên hình đề cương để ghi đúng thứ tự."],
+["Phân biệt tế bào nhân sơ với tế bào nhân thực về kích thước, tế bào chất và vật chất di truyền.", "Kích thước: tế bào nhân sơ nhỏ (1–5 µm); tế bào nhân thực lớn hơn (10–100 µm).", "Tế bào chất: tế bào nhân sơ không có hệ thống nội màng, không có bào quan có màng bao bọc; tế bào nhân thực có hệ thống nội màng và nhiều bào quan có màng bao bọc.", "Vật chất di truyền: tế bào nhân sơ chưa có nhân hoàn chỉnh, gồm một phân tử DNA dạng vòng kép; tế bào nhân thực có nhân hoàn chỉnh được bao bọc bởi màng nhân, DNA xoắn kép dạng mạch thẳng liên kết với protein."],
+["Vì sao người ta thường bảo quản rau bằng cách phun hơi nước hoặc để trong túi có độ ẩm cao? Giải thích tại sao rau để khô lại nhanh héo hơn rau để trong môi trường có độ ẩm cao?", "Khi rau để trong không khí khô, nước bị thoát ra khỏi tế bào qua màng sinh chất. Màng sinh chất có thể tách khỏi thành tế bào, tế bào mất nước nên rau bị héo.", "Trong môi trường ẩm, màng sinh chất hạn chế mất nước, tế bào duy trì được trạng thái trương nước; thành tế bào căng nên rau giữ được độ tươi."],
+["Một người làm vườn sau khi bón phân cho vườn rau thì đến sáng hôm sau thấy các cây con trong vườn đều bị héo. a) Giải thích hiện tượng trên. b) Đề xuất một cách đơn giản để làm cho các cây con tươi trở lại.", "a) Có thể người làm vườn đã bón quá nhiều phân, làm môi trường đất trở nên ưu trương. Cây không hấp thụ được nước mà vẫn thoát hơi nước nên bị héo.", "b) Tưới nước cho cây để hòa loãng phân trong đất, làm môi trường nhược trương hơn. Khi đó cây dễ hấp thụ nước và tươi trở lại."]
+];
+const tao = (t, fn) => t.split("\n").map(d => fn(d.split("~")));
+const parts = {
+I: tao(I, ([q, o, a, g]) => ({ q, options: o.split("|").map((x, i) => "ABCD"[i] + ". " + x), answer: "ABCD".indexOf(a), guide: [g] })),
+II: tao(II, ([q, o, k, g]) => ({ q, items: o.split("|").map((t, i) => ({ text: "abcd"[i] + ") " + t, answer: k[i] === "Đ" })), guide: [g] })),
+III: tao(III, ([q, answer, g]) => ({ q, answer, guide: [g] })),
+IV: IV.map(([q, ...steps]) => ({ q, steps }))
+};
+for (const p in parts) parts[p].forEach((c, i) => { c.id = `sinh_${p}_${i}`; c.q = `Câu ${i + 1}. ${c.q}`; });
+QUESTIONS_DB.biology = { name: "Sinh học 10", parts };
+})();
+(() => {
+const I = `Hai tôn giáo ảnh hưởng sâu rộng của Ấn Độ cổ - trung đại~Phật giáo, Đạo giáo|Phật giáo, Hin-đu giáo|Thiên Chúa giáo, Hồi giáo|Phật giáo, Hồi giáo~B
+Văn minh Ấn Độ ảnh hưởng rõ nét nhất ở~Đông Bắc Á|Trung Đông|Đông Nam Á|Tây Á~C
+Hai bộ sử thi nổi tiếng của Ấn Độ cổ đại~Sa-ki-a Mu-ni và Vê-đa|Tai-giơ Ma-han và La Ki-la|Ra-ma-y-a-na và Kha-giu-ra-hô|Ma-ha-bha-ra-ta và Ra-ma-y-a-na~D
+Kiến trúc, điêu khắc Ấn Độ chủ yếu chịu ảnh hưởng của~tôn giáo|văn học|khoa học|triết học~A
+Chữ số 0 là thành tựu của~Ai Cập|Ấn Độ|Trung Hoa|La Mã~B
+Chữ Phạn (San-xcrít) được cải biên trên cơ sở chữ~Bra-mi|Phê-ni-xi|Pa-li|Hin-đi~A
+Công trình Việt Nam chịu ảnh hưởng kiến trúc Hin-đu~Chùa Một Cột|Tháp Báo Thiên|Tháp Chăm|Chùa Dâu~C
+Ý nghĩa thành tựu văn minh Ấn Độ~Làm phong phú kho tàng văn minh nhân loại|Khởi đầu văn minh nông nghiệp toàn thế giới|Cơ sở hình thành văn minh Ai Cập, Trung Hoa|Đưa nhân loại vào văn minh công nghiệp~A
+Chữ khắc trên mai rùa, xương thú ở Trung Quốc~Kim văn|Thạch cổ văn|Giáp cốt văn|Thư pháp~C
+Đặc điểm chữ viết Trung Hoa cổ - trung đại~Tiếp thu từ bên ngoài|Ảnh hưởng tất cả quốc gia|Nền tảng của chữ La-tinh|Nhiều lần được chỉnh lí và phát triển~D
+Bốn phát minh kĩ thuật quan trọng của Trung Hoa~in, làm giấy, thuốc súng, la bàn|luyện kim, làm lịch, la bàn, thuốc súng|in, la bàn, bom nguyên tử, giấy|thuốc súng, luyện kim, giấy, la bàn~A
+Lý Bạch, Đỗ Phủ, Bạch Cư Dị nổi tiếng với thể loại~Tiểu thuyết|Thơ Đường|Truyện ngắn|Phóng sự~B
+KHÔNG phải thành tựu văn học Trung Quốc~I-li-át|Tây du kí|Hồng lâu mộng|Thủy hử~A
+Tư tưởng chính thống của chế độ quân chủ chuyên chế Trung Quốc~Đạo giáo|Phật giáo|Nho giáo|Hồi giáo~C
+Các thuyết tư tưởng, tôn giáo ở Trung Hoa ra đời nhằm~giáo dục tình yêu quê hương|hướng con người đến cái thiện|giải thích sự ra đời của con người|giải thích thế giới và biện pháp cai trị đất nước~D
+KHÔNG đúng về ý nghĩa văn minh Trung Hoa~Ảnh hưởng mạnh đến một số nước châu Á|Đóng góp cho văn minh thế giới|Nhiều phát minh được ứng dụng ở châu Âu|Tạo tiền đề để Trung Quốc đi theo con đường tư bản~D
+Ngoài chữ La-tinh, người La Mã còn để lại~chữ số 0|chữ Hin-đi|hệ thống chữ số La Mã|thuốc súng~C
+Văn học Hy Lạp - La Mã gồm~truyện kiếm hiệp|ca dao, tục ngữ|sử thi, kịch, thần thoại|truyền thuyết~C
+Hai sử thi đặt nền móng cho văn học Hy Lạp~I-li-át và Thần khúc|Ô-đi-xê và Sử kí|I-li-át và Ô-đi-xê|Thần khúc và Đôn Ki-hô-tê~C
+KHÔNG đúng về văn học Hy Lạp - La Mã~Đặt nền móng cho văn học phương Tây|Là những sáng tác quý giá|Là tư liệu tìm hiểu nền văn minh này|Đặt nền móng cho văn học Ai Cập cổ đại~D
+Thành tựu kiến trúc, điêu khắc Hy Lạp - La Mã~Đền Pác-tê-nông|Nhà thờ Xanh Pi-tơ|Vạn Lý Trường Thành|Lăng Ta-giơ Ma-han~A
+Người Hy Lạp - La Mã hiểu về Trái Đất~đĩa dẹt, quay quanh Mặt Trời|hình cầu, Mặt Trời quay quanh Trái Đất|hình cầu, quay quanh Mặt Trời|đĩa dẹt, Mặt Trời quay quanh~C
+Lịch 1 năm có 365 ngày và 1/4 ngày là của người~Hy Lạp|La Mã|Ai Cập|Trung Quốc~B
+Ý nghĩa cống hiến khoa học, kĩ thuật Hy Lạp - La Mã~Đặt nền tảng cho khoa học, kĩ thuật thế giới sau này|Cơ sở để nhà khoa học phát huy tài năng|Từ đây hiểu biết mới thành khoa học|Mở ra hiểu biết về điều còn mơ hồ~A
+Tín ngưỡng của người Hy Lạp - La Mã cổ đại~Phật giáo|Nho giáo|Tín ngưỡng đa thần|Hin-đu giáo~C
+Năm 776 TCN tại đền thờ thần Dớt ở Ô-lim-pi-a đã~công nhận Cơ Đốc giáo|nô lệ đấu tranh|tổ chức Pa-na-thê-nai-a|mở Đại hội Ô-lim-píc, 4 năm một lần~D
+Đánh giá đúng về văn minh phương Tây cổ đại~Ra đời muộn nhưng thành tựu chính xác cao|Khoa học chưa thật sự là khoa học|Phát triển đều nhờ kế thừa phương Đông|Nhà nước không ở lưu vực sông nên phát triển nhanh~A
+Giá trị nổi bật của văn minh Hy Lạp - La Mã~Đặt nền móng cho nhiều lĩnh vực khoa học, nghệ thuật, tư tưởng|Tạo cơ sở cho văn minh nông nghiệp thế giới|Hình thành quốc gia phong kiến phương Tây|Đưa nhân loại vào kinh tế công nghiệp~A
+Văn hóa Phục hưng phục hồi giá trị của văn minh~Ai Cập và Lưỡng Hà|Ấn Độ và Trung Hoa|Hy Lạp và La Mã|Ả Rập và Ba Tư~C
+Nội dung tư tưởng của văn minh thời Phục hưng~đề cao Giáo hoàng|đề cao con người và quyền tự do cá nhân|ủng hộ chế độ phong kiến|ủng hộ triết học kinh viện~B
+Phục hưng là cuộc đấu tranh công khai đầu tiên của tư sản chống phong kiến trên lĩnh vực~khoa học, kĩ thuật|văn hóa, tư tưởng|đối nội, đối ngoại|kinh tế, xã hội~B
+Khoa học nổi bật nhất chứng minh thuyết Nhật tâm, vũ trụ vô tận~Triết học|Toán học|Thiên văn học|Y học~C
+Mười ngày, Đôn Ki-hô-tê là thành tựu lĩnh vực~tư tưởng|văn học|nghệ thuật|khoa học~B
+Tác giả La Giô-công-đơ, Bữa ăn tối cuối cùng~Lê-ô-na đơ Vanh-xi|Mi-ken-lăng-giơ|Ni-cô-lai Cô-péc-ních|Phơ-răng-xoa Ra-bơ-le~A
+Kiến trúc Phục hưng đặc biệt chú trọng~mái vòm nhọn, tháp cao|hình học, đối xứng, tỉ lệ|chi tiết rườm rà|không gian tối giản, kính~B
+Ý nghĩa quan trọng của văn minh Phục hưng~đánh dấu chủ nghĩa tư bản ra đời|mở đường cho văn minh Tây Âu phát triển|củng cố quyền lực Giáo hội|đưa tư sản lên nắm quyền~B
+KHÔNG phải nội dung cơ bản của văn minh Phục hưng~Đề cao con người và tự do cá nhân|Đề cao quyền độc lập của các dân tộc|Lên án Giáo hội và phong kiến|Xây dựng thế giới quan tiến bộ~B
+KHÔNG đúng về ý nghĩa phong trào Phục hưng~Đấu tranh công khai chống phong kiến về tư tưởng|Mở đầu thời kì suy thoái văn hóa, khoa học Tây Âu|Ảnh hưởng sâu rộng đến Tây Âu và nhân loại|Mở đường cho Tây Âu phát triển~B`;
+const II = [
+["Tư liệu: Trung Quốc vượt qua thách thức du mục; khác Ha-ráp-pa, Xu-me, Ai Cập, văn minh này tồn tại nguyên vẹn đến đầu thế kỉ XX.", ["Khẳng định sự tồn tại liên tục, lâu dài của văn minh Trung Hoa.", "Ha-ráp-pa, Xu-me, Ai Cập đều sớm diệt vong.", "Trung Hoa tồn tại lâu nhờ thành tựu nổi bật hơn văn minh khác.", "Tư liệu khẳng định Trung Hoa là văn minh lâu đời nhất thế giới."], "ĐĐSS"],
+["Tư liệu: thành tựu văn minh Trung Hoa ảnh hưởng đến Đông Á và thể hiện liên hệ Đông - Tây.", ["Đề cập thành tựu và ảnh hưởng của văn minh Trung Hoa.", "Văn minh Trung Hoa hình thành ở lưu vực Hoàng Hà, Trường Giang.", "Nền văn minh này chỉ ảnh hưởng đến phương Đông.", "Giao lưu giữa các nền văn minh là biểu hiện của phát triển."], "ĐĐSĐ"],
+["Tư liệu: nghệ thuật Phục hưng từ I-ta-li-a lan khắp châu Âu, đỉnh cao thế kỉ XV - XVI.", ["Lan rộng khắp châu Âu từ thế kỉ XVI - XVII.", "Tượng Đa-vít, Đức Mẹ sầu bi là tranh hội họa của Mi-ken-lăng-giơ.", "Phục hưng là phong trào văn hóa lớn trên nhiều lĩnh vực.", "Nghệ thuật Phục hưng làm phong phú kho tàng văn hóa nhân loại."], "SSĐĐ"],
+["Tư liệu: Bảo tàng Vatican lưu giữ nhiều hiện vật gắn với lịch sử châu Âu và Thiên Chúa giáo.", ["Đề cập nhiều hiện vật gắn với lịch sử châu Á tại Vatican.", "Dùng mô típ cổ điển phù hợp xu hướng kế thừa di sản Hy Lạp - La Mã.", "Tác phẩm chịu ảnh hưởng tôn giáo không thể phản ánh đổi mới kĩ thuật.", "Đánh giá nghệ thuật Phục hưng cần xét bối cảnh tôn giáo và sáng tạo của nghệ sĩ."], "SĐSĐ"]
+];
+const IV = [
+["Vì sao máy hơi nước của Giêm-oát được xem là một trong những thành tựu quan trọng nhất của Cách mạng công nghiệp lần thứ nhất?", "Trước khi máy hơi nước ra đời, con người sử dụng các loại máy móc chạy bằng sức nước, hạn chế của chúng là phải xây dựng nhà máy gần bờ sông nước chảy xiết, xa khu dân cư. Vào mùa đông, nước bị đóng băng, nhà máy buộc phải ngừng hoạt động.", "Khi máy hơi nước ra đời, máy móc không còn phụ thuộc vào sức nước, có thể hoạt động trong nhiều điều kiện thời tiết và địa điểm khác nhau. Máy hơi nước góp phần thúc đẩy sản xuất, đặc biệt trong các ngành công nghiệp."],
+["Vì sao việc phát minh và sử dụng điện năng (cuối thế kỉ XIX) được coi là một trong những thành tựu tiêu biểu nhất của Cách mạng công nghiệp lần thứ hai?", "Các phát minh về điện như máy phát điện, động cơ điện, bóng đèn điện... giúp điện năng trở thành nguồn năng lượng mới, sạch, linh hoạt và hiệu quả hơn hẳn động cơ hơi nước.", "Điện năng giúp vận hành hệ thống máy móc quy mô lớn theo dây chuyền chuyên môn hóa sản xuất, đồng thời làm thay đổi sâu sắc đời sống sinh hoạt của con người."],
+["Thường ngày, em biết những thiết bị sử dụng điện nào? Theo em, cuộc sống của chúng ta sẽ ra sao nếu không có điện và các thiết bị điện khác?", "Những thiết bị sử dụng điện: ti vi, tủ lạnh, máy vi tính, máy giặt, nồi cơm điện, bếp điện, điện thoại...", "Nếu không có điện, hầu hết hoạt động của con người đều phải tiến hành bằng sức lao động thủ công. Cuộc sống sẽ thiếu tiện nghi, việc học tập, làm việc và sinh hoạt gặp nhiều khó khăn.", "Nếu không có điện, cuộc sống sẽ trở nên nhàm chán hơn; việc liên lạc, trao đổi thông tin và tiếp cận tri thức cũng khó khăn hơn."],
+["Những thành tựu về giao thông vận tải và thông tin liên lạc trong hai cuộc cách mạng công nghiệp thời kì cận đại đã được kế thừa và phát huy giá trị trong cuộc sống của chúng ta ngày nay như thế nào? Nêu ví dụ.", "Về giao thông vận tải: các phát minh như tàu hỏa, tàu thủy, ô tô, máy bay trở thành phương tiện đi lại và vận chuyển hàng hóa thiết yếu. Ngày nay, chúng được cải tiến hiện đại, tốc độ cao, giúp rút ngắn khoảng cách địa lí và thúc đẩy giao thương toàn cầu.", "Về thông tin liên lạc: từ nền tảng điện tín, điện thoại, vô tuyến điện ban đầu đã phát triển thành mạng lưới viễn thông và điện thoại thông minh. Các phương tiện này giúp con người kết nối, trao đổi thông tin nhanh chóng trên phạm vi toàn thế giới."]
+];
+const parts = {
+I: I.split("\n").map(d => { const [q, o, a] = d.split("~"), opts = o.split("|").map((x, i) => "ABCD"[i] + ". " + x), answer = "ABCD".indexOf(a); return { q, options: opts, answer, guide: ["Đáp án đúng: " + opts[answer]] }; }),
+II: II.map(([q, t, k]) => ({ q, items: t.map((x, i) => ({ text: "abcd"[i] + ") " + x, answer: k[i] === "Đ" })), guide: ["Đối chiếu từng ý với tư liệu và kiến thức bài học."] })),
+III: [],
+IV: IV.map(([q, ...steps]) => ({ q, steps }))
+};
+for (const p in parts) parts[p].forEach((c, i) => { c.id = `su_${p}_${i}`; c.q = `Câu ${i + 1}. ${c.q}`; });
+QUESTIONS_DB.history = { name: "Lịch sử 10", parts };
+})();
+const KEY = "on10b1_v3", PARTS = { I: "I. Trắc nghiệm", II: "II. Đúng/Sai", III: "III. Trả lời ngắn", IV: "IV. Tự luận" };
+let S = { mon: null, p: "I", i: 0, a: {} };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY))); } catch {}
+const app = document.getElementById("app");
+const btn = (act, text, cls = "", off = false) => `<button data-act="${act}" class="${cls}" ${off ? "disabled" : ""}>${text}</button>`;
+function detailedGuide(q) {
+  const all = String(q.q || '');
+  const raw = (q.guide || []).map(x => String(x).trim()).filter(Boolean);
+  // Công thức ngắn gọn cho các bài tính Vật lí đã nhận diện trong bộ đề.
+  if (all.includes('Ném ngang') && all.includes('v₀ = 2 m/s, h = 5 m')) return [
+    'Thời gian rơi: h = ½gt² ⇒ t = √(2h/g) = √(2×5/10) = 1 s.',
+    'Tầm xa: L = v₀t = 2×1 = 2 m. ⇒ Đáp án D.'
+  ];
+  if (all.includes('Ném ngang') && all.includes('v₀ = 30 m/s, h = 80 m')) return [
+    'Thời gian rơi: t = √(2h/g) = √(2×80/10) = 4 s.',
+    'Tầm xa: L = v₀t = 30×4 = 120 m.',
+    'Vận tốc chạm đất: vₓ = 30; vᵧ = gt = 40; v = √(vₓ²+vᵧ²) = 50 m/s.'
+  ];
+  if (all.includes('Rơi tự do từ 80 m')) return [
+    'Thời gian rơi: t = √(2h/g) = √(2×80/10) = 4 s.',
+    'Tốc độ chạm đất: v = gt = 10×4 = 40 m/s.'
+  ];
+  if (all.includes('Vật 2 kg đang đi 18 km/h')) return [
+    'Đổi đơn vị: v₀ = 18/3,6 = 5 m/s.',
+    'Gia tốc: a = F/m = 4/2 = 2 m/s².',
+    'Quãng đường: s = v₀t + ½at² = 5×10 + ½×2×10² = 150 m. ⇒ Đáp án C.'
+  ];
+  // Giữ ý chính từ lời giải gốc, bỏ câu dẫn dài và các kết luận lặp lại.
+  const compact = raw.map(x => x
+    .replace(/^Dữ kiện:\s*/i, '')
+    .replace(/^Bước \d+\s*[–-]\s*[^:]+:\s*/i, '')
+    .replace(/^Kết luận:\s*/i, '')
+    .replace(/\s+/g, ' ').trim()
+  ).filter(Boolean);
+  return compact.length ? compact : ['Chưa có công thức/lời giải trong dữ liệu gốc cho câu này.'];
+}
+function renderGuide(q) {
+  const steps = detailedGuide(q);
+  return steps.map(step => `<div class="step">${step}</div>`).join("");
+}
+function render() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
+  if (!S.mon) {
+    app.innerHTML = Object.entries(QUESTIONS_DB).map(([k, m]) => btn("mon:" + k, `${m.name} (${Object.values(m.parts).flat().length} câu)`, "opt")).join("") + btn("reset", "Xóa bài đã làm");
+  } else {
+    const m = QUESTIONS_DB[S.mon], list = m.parts[S.p];
+    if (!list || !list.length) { app.innerHTML = btn("home", "← Chọn môn") + `<h3>${m.name}</h3>` + Object.entries(PARTS).map(([k, t]) => btn("p:" + k, t, k === S.p ? "on" : "")).join("") + "<p>Phần này hiện chưa có câu hỏi.</p>"; return; }
+    const q = list[S.i], r = S.a[q.id] || {}, done = r.ok !== undefined;
+    const dung = list.filter(c => S.a[c.id]?.ok).length;
+    let h = btn("home", "← Chọn môn") + `<h3>${m.name}</h3>` + Object.entries(PARTS).map(([k, t]) => btn("p:" + k, t, k === S.p ? "on" : "")).join("");
+    h += `<div class="box">` + list.map((c, i) => { const x = S.a[c.id]?.ok; return btn("go:" + i, i + 1, i === S.i ? "on" : x === true ? "ok" : x === false ? "bad" : ""); }).join("") + `</div>`;
+    if (S.p !== "IV") h += `<div>Đúng ${dung}/${list.length} câu</div>`;
+    h += `<p><b>${q.q}</b></p>`;
+    if (S.p === "I") h += q.options.map((o, i) => btn("pick:" + i, o, "opt " + (done && i === q.answer ? "ok" : done && i === r.v ? "bad" : ""), done)).join("");
+    if (S.p === "II") h += q.items.map((it, i) => {
+      const trueClass = done ? (it.answer ? "ok" : (r.v?.[i] === true ? "bad" : "")) : (r.v?.[i] === true ? "on" : "");
+      const falseClass = done ? (!it.answer ? "ok" : (r.v?.[i] === false ? "bad" : "")) : (r.v?.[i] === false ? "on" : "");
+      return `<div class="box">${it.text}<br>` + btn(`tf:${i}:1`, "Đúng", trueClass, false) + btn(`tf:${i}:0`, "Sai", falseClass, false) + `</div>`;
+    }).join("") + btn("check", "Kiểm tra", "", done);
+    if (S.p === "III") h += `<input id="short" inputmode="decimal" placeholder="Nhập đáp án" ${done ? "disabled" : ""}>` + btn("check", "Kiểm tra", "", done);
+    if (S.p === "IV") {
+      h += `<div class="explain"><h4>Đáp án – nội dung học thuộc</h4>` +
+        q.steps.map(step => `<div class="step">${step}</div>`).join("") +
+        `</div>`;
+    }
+    if (done && S.p === "I") {
+      const correct = q.options[q.answer] || "Chưa có đáp án được thiết lập";
+      const chosen = q.options[r.v] || "Không xác định";
+      h += `<section class="explain"><h4>Giải thích câu hỏi</h4><p class="answer"><b>Đáp án đúng:</b> ${correct}</p>` + (r.ok ? `<p class="muted">Bạn đã chọn đúng đáp án.</p>` : `<p><b>Bạn đã chọn:</b> ${chosen}</p>`) + `<div class="reason"><b>Vì sao đáp án này đúng?</b><br>${renderGuide(q)}</div></section>`;
+    }
+    if (done && S.p === "II") {
+      h += `<section class="explain"><h4>Đáp án và giải thích từng ý</h4>` + q.items.map((it, i) => {
+        const correct = r.v?.[i] === it.answer;
+        return `<div class="step ${correct ? "tf-correct" : "tf-wrong"}"><b>${it.text.slice(0,2)} Đáp án: ${it.answer ? "Đúng" : "Sai"}.</b> <span class="muted">${correct ? "Bạn làm đúng ý này." : `Bạn chọn ${r.v?.[i] === undefined ? "chưa trả lời" : (r.v[i] ? "Đúng" : "Sai")}; ý này chưa chính xác.`}</span></div>`;
+      }).join("") + `<div class="reason"><b>Giải thích:</b><br>${renderGuide(q)}</div></section>`;
+    }
+    if (done && S.p === "III") {
+      h += `<section class="explain"><h4>Đáp án và cách làm</h4><p class="answer"><b>Đáp án chuẩn:</b> ${q.answer}</p>` + (r.ok ? `<p class="muted">Bạn đã nhập đúng kết quả.</p>` : `<p><b>Bạn đã nhập:</b> ${r.v}</p>`) + `<div class="reason"><b>Công thức / cách làm:</b><br>${renderGuide(q)}</div></section>`;
+    }
+    h += `<div>` + btn("go:" + (S.i - 1), "← Trước", "", S.i === 0) + btn("go:" + (S.i + 1), "Sau →", "", S.i === list.length - 1) + (done || r.n ? btn("redo", "Làm lại") : "") + `</div>`;
+    app.innerHTML = h;
+    if (S.p === "III" && done) document.getElementById("short").value = r.v;
+  }
+  if (window.renderMathInElement) renderMathInElement(app, { delimiters: [{ left: "$", right: "$", display: false }], throwOnError: false });
+}
+function act(a) {
+  const [t, x, y] = a.split(":");
+  const q = S.mon && QUESTIONS_DB[S.mon].parts[S.p][S.i];
+  if (t === "mon") Object.assign(S, { mon: x, p: "I", i: 0 });
+  if (t === "home") S.mon = null;
+  if (t === "reset") S.a = {};
+  if (t === "p") Object.assign(S, { p: x, i: 0 });
+  if (t === "go") S.i = +x;
+  if (t === "pick") S.a[q.id] = { v: +x, ok: +x === q.answer };
+  if (t === "tf") {
+    const prev = S.a[q.id] || {};
+    const answers = (prev.v && typeof prev.v === "object" && !Array.isArray(prev.v)) ? prev.v : {};
+    answers[x] = y === "1";
+    S.a[q.id] = { v: answers }; // Xóa trạng thái đã chấm để có thể chọn/sửa lại đáp án.
+  }
+  if (t === "check") {
+    if (S.p === "II") { const v = S.a[q.id]?.v || {}; if (Object.keys(v).length < q.items.length) return alert(`Chọn đủ ${q.items.length} ý đã nhé`); S.a[q.id] = { v, ok: q.items.every((it, i) => v[i] === it.answer) }; }
+    else { const v = document.getElementById("short").value.trim(); if (!v) return; const n = s => Number(String(s).replace(",", ".")); S.a[q.id] = { v, ok: n(v) === n(q.answer) }; }
+  }
+  if (t === "step") (S.a[q.id] ||= { n: 0 }).n++;
+  if (t === "redo") delete S.a[q.id];
+  render();
+}
+app.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) act(b.dataset.act); });
+render();
+</script></body></html>
