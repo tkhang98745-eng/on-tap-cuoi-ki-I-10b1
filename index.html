@@ -282,7 +282,7 @@ const IV = [
 ["Hình 8.1 mô tả cấu tạo tế bào thực vật và tế bào động vật. Vị trí 1, 2, 3, 4 tương ứng với các bào quan nào?", "Dựa vào hình: xác định các thành phần được đánh số theo chú thích của hình. Các thành phần cơ bản cần nhận biết gồm thành tế bào, màng sinh chất, tế bào chất và nhân. Đối chiếu vị trí mũi tên trên hình đề cương để ghi đúng thứ tự."],
 ["Phân biệt tế bào nhân sơ với tế bào nhân thực về kích thước, tế bào chất và vật chất di truyền.", "Kích thước: tế bào nhân sơ nhỏ (1–5 µm); tế bào nhân thực lớn hơn (10–100 µm).", "Tế bào chất: tế bào nhân sơ không có hệ thống nội màng, không có bào quan có màng bao bọc; tế bào nhân thực có hệ thống nội màng và nhiều bào quan có màng bao bọc.", "Vật chất di truyền: tế bào nhân sơ chưa có nhân hoàn chỉnh, gồm một phân tử DNA dạng vòng kép; tế bào nhân thực có nhân hoàn chỉnh được bao bọc bởi màng nhân, DNA xoắn kép dạng mạch thẳng liên kết với protein."],
 ["Vì sao người ta thường bảo quản rau bằng cách phun hơi nước hoặc để trong túi có độ ẩm cao? Giải thích tại sao rau để khô lại nhanh héo hơn rau để trong môi trường có độ ẩm cao?", "Khi rau để trong không khí khô, nước bị thoát ra khỏi tế bào qua màng sinh chất. Màng sinh chất có thể tách khỏi thành tế bào, tế bào mất nước nên rau bị héo.", "Trong môi trường ẩm, màng sinh chất hạn chế mất nước, tế bào duy trì được trạng thái trương nước; thành tế bào căng nên rau giữ được độ tươi."],
-["Một người làm vườn sau khi bón phân cho vườn rau thì đến sáng hôm sau thấy các cây con trong vườn đều bị héo. a) Giải thích hiện tượng trên. b) Đề xuất một cách đơn giản để làm cho các cây con tươi trở lại.", "a) Có thể người làm vườn đã bón quá nhiều phân, làm môi trường đất trở nên ưu trương. Cây không hấp thụ được nước mà vẫn thoát hơi nước nên bị héo.", "b) Tưới nước cho cây để hòa loãng phân trong đất, làm môi trường nhược trương hơn. Khi đó cây dễ hấp thụ nước và tươi trở lại."]
+["Một người làm vườn sau khi bón phân cho vườn rau thì đến sáng hôm sau thấy các cây con trong vườn đều bị héo. a) Giải thích hiện tượng trên. b) Đề xuất một cách đơn giản để làm cho các cây con tươi trở lại.", "a) Bón quá nhiều phân → nồng độ chất tan trong đất tăng → môi trường đất trở nên ưu trương so với tế bào rễ → nước từ tế bào rễ đi ra ngoài theo cơ chế thẩm thấu → tế bào mất nước → cây bị héo.", "b) Tưới thêm nước để hòa loãng phân trong đất → nồng độ chất tan trong đất giảm → rễ có thể hấp thụ nước trở lại → tế bào lấy lại nước → cây tươi trở lại."]
 ];
 const tao = (t, fn) => t.split("\n").map(d => fn(d.split("~")));
 const parts = {
@@ -403,7 +403,7 @@ function render() {
     if (!list || !list.length) { app.innerHTML = btn("home", "← Chọn môn") + `<h3>${m.name}</h3>` + Object.entries(PARTS).map(([k, t]) => btn("p:" + k, t, k === S.p ? "on" : "")).join("") + "<p>Phần này hiện chưa có câu hỏi.</p>"; return; }
     const q = list[S.i], r = S.a[q.id] || {}, done = r.ok !== undefined;
     const dung = list.filter(c => S.a[c.id]?.ok).length;
-    let h = btn("home", "← Chọn môn") + `<h3>${m.name}</h3>` + Object.entries(PARTS).map(([k, t]) => btn("p:" + k, t, k === S.p ? "on" : "")).join("");
+    let h = btn("home", "← Chọn môn") + `<h3>${m.name}</h3>` + Object.entries(PARTS).map(([k, t]) => btn("p:" + k, t, k === S.p ? "on" : "")).join("") + btn("resetmon", "Làm lại toàn bộ môn", "opt");
     h += `<div class="box">` + list.map((c, i) => { const x = S.a[c.id]?.ok; return btn("go:" + i, i + 1, i === S.i ? "on" : x === true ? "ok" : x === false ? "bad" : ""); }).join("") + `</div>`;
     if (S.p !== "IV") h += `<div>Đúng ${dung}/${list.length} câu</div>`;
     h += `<p><b>${q.q}</b></p>`;
@@ -445,6 +445,10 @@ function act(a) {
   if (t === "mon") Object.assign(S, { mon: x, p: "I", i: 0 });
   if (t === "home") S.mon = null;
   if (t === "reset") S.a = {};
+  if (t === "resetmon" && S.mon) {
+    Object.values(QUESTIONS_DB[S.mon].parts).flat().forEach(item => delete S.a[item.id]);
+    Object.assign(S, { p: "I", i: 0 });
+  }
   if (t === "p") Object.assign(S, { p: x, i: 0 });
   if (t === "go") S.i = +x;
   if (t === "pick") S.a[q.id] = { v: +x, ok: +x === q.answer };
