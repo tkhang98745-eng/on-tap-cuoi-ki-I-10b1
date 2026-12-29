@@ -281,8 +281,8 @@ Truyền tin: (1) Tiếp nhận xảy ra khi tín hiệu gắn vào thụ thể.
 const IV = [
 ["Hình 8.1 mô tả cấu tạo tế bào thực vật và tế bào động vật. Vị trí 1, 2, 3, 4 tương ứng với các bào quan nào?", "Dựa vào hình: xác định các thành phần được đánh số theo chú thích của hình. Các thành phần cơ bản cần nhận biết gồm thành tế bào, màng sinh chất, tế bào chất và nhân. Đối chiếu vị trí mũi tên trên hình đề cương để ghi đúng thứ tự."],
 ["Phân biệt tế bào nhân sơ với tế bào nhân thực về kích thước, tế bào chất và vật chất di truyền.", "Kích thước: tế bào nhân sơ nhỏ (1–5 µm); tế bào nhân thực lớn hơn (10–100 µm).", "Tế bào chất: tế bào nhân sơ không có hệ thống nội màng, không có bào quan có màng bao bọc; tế bào nhân thực có hệ thống nội màng và nhiều bào quan có màng bao bọc.", "Vật chất di truyền: tế bào nhân sơ chưa có nhân hoàn chỉnh, gồm một phân tử DNA dạng vòng kép; tế bào nhân thực có nhân hoàn chỉnh được bao bọc bởi màng nhân, DNA xoắn kép dạng mạch thẳng liên kết với protein."],
-["Vì sao người ta thường bảo quản rau bằng cách phun hơi nước hoặc để trong túi có độ ẩm cao? Giải thích tại sao rau để khô lại nhanh héo hơn rau để trong môi trường có độ ẩm cao?", "Khi rau để trong không khí khô, nước bị thoát ra khỏi tế bào qua màng sinh chất. Màng sinh chất có thể tách khỏi thành tế bào, tế bào mất nước nên rau bị héo.", "Trong môi trường ẩm, màng sinh chất hạn chế mất nước, tế bào duy trì được trạng thái trương nước; thành tế bào căng nên rau giữ được độ tươi."],
-["Một người làm vườn sau khi bón phân cho vườn rau thì đến sáng hôm sau thấy các cây con trong vườn đều bị héo. a) Giải thích hiện tượng trên. b) Đề xuất một cách đơn giản để làm cho các cây con tươi trở lại.", "a) Bón quá nhiều phân → nồng độ chất tan trong đất tăng → môi trường đất trở nên ưu trương so với tế bào rễ → nước từ tế bào rễ đi ra ngoài theo cơ chế thẩm thấu → tế bào mất nước → cây bị héo.", "b) Tưới thêm nước để hòa loãng phân trong đất → nồng độ chất tan trong đất giảm → rễ có thể hấp thụ nước trở lại → tế bào lấy lại nước → cây tươi trở lại."]
+["Vì sao người ta thường bảo quản rau bằng cách phun hơi nước hoặc để trong túi có độ ẩm cao? Giải thích tại sao rau để khô lại nhanh héo hơn rau để trong môi trường có độ ẩm cao?", "Không khí khô → nước thoát ra khỏi tế bào qua màng sinh chất → tế bào mất nước → màng sinh chất có thể tách khỏi thành tế bào → rau bị héo.", "Môi trường ẩm → hạn chế nước thoát khỏi tế bào → tế bào duy trì trạng thái trương nước → thành tế bào căng → rau giữ được độ tươi."],
+["Một người làm vườn sau khi bón phân cho vườn rau thì đến sáng hôm sau thấy các cây con trong vườn đều bị héo. a) Giải thích hiện tượng trên. b) Đề xuất một cách đơn giản để làm cho các cây con tươi trở lại.", "a) Trong quá trình bón phân, người làm vườn có thể đã bón quá nhiều phân, làm môi trường đất trở nên ưu trương. Vì vậy, cây không hấp thụ được nước mà vẫn thoát hơi nước nên bị thiếu nước và héo.", "b) Để cây tươi trở lại, cần tưới thêm nước cho cây nhằm hòa loãng phân trong đất, tạo môi trường thuận lợi để rễ hấp thụ nước. Khi được bổ sung nước, cây sẽ tươi trở lại."]
 ];
 const tao = (t, fn) => t.split("\n").map(d => fn(d.split("~")));
 const parts = {
@@ -403,7 +403,7 @@ function render() {
     if (!list || !list.length) { app.innerHTML = btn("home", "← Chọn môn") + `<h3>${m.name}</h3>` + Object.entries(PARTS).map(([k, t]) => btn("p:" + k, t, k === S.p ? "on" : "")).join("") + "<p>Phần này hiện chưa có câu hỏi.</p>"; return; }
     const q = list[S.i], r = S.a[q.id] || {}, done = r.ok !== undefined;
     const dung = list.filter(c => S.a[c.id]?.ok).length;
-    let h = btn("home", "← Chọn môn") + `<h3>${m.name}</h3>` + Object.entries(PARTS).map(([k, t]) => btn("p:" + k, t, k === S.p ? "on" : "")).join("") + btn("resetmon", "Làm lại toàn bộ môn", "opt");
+    let h = btn("home", "← Chọn môn") + `<h3>${m.name}</h3>` + Object.entries(PARTS).map(([k, t]) => btn("p:" + k, t, k === S.p ? "on" : "")).join("") + btn("resetmon", "Làm lại", "opt");
     h += `<div class="box">` + list.map((c, i) => { const x = S.a[c.id]?.ok; return btn("go:" + i, i + 1, i === S.i ? "on" : x === true ? "ok" : x === false ? "bad" : ""); }).join("") + `</div>`;
     if (S.p !== "IV") h += `<div>Đúng ${dung}/${list.length} câu</div>`;
     h += `<p><b>${q.q}</b></p>`;
@@ -433,7 +433,7 @@ function render() {
     if (done && S.p === "III") {
       h += `<section class="explain"><h4>Đáp án và cách làm</h4><p class="answer"><b>Đáp án chuẩn:</b> ${q.answer}</p>` + (r.ok ? `<p class="muted">Bạn đã nhập đúng kết quả.</p>` : `<p><b>Bạn đã nhập:</b> ${r.v}</p>`) + `<div class="reason"><b>Công thức / cách làm:</b><br>${renderGuide(q)}</div></section>`;
     }
-    h += `<div>` + btn("go:" + (S.i - 1), "← Trước", "", S.i === 0) + btn("go:" + (S.i + 1), "Sau →", "", S.i === list.length - 1) + (done || r.n ? btn("redo", "Làm lại") : "") + `</div>`;
+    h += `<div>` + btn("go:" + (S.i - 1), "← Trước", "", S.i === 0) + btn("go:" + (S.i + 1), "Sau →", "", S.i === list.length - 1) + `</div>`;
     app.innerHTML = h;
     if (S.p === "III" && done) document.getElementById("short").value = r.v;
   }
